@@ -2453,6 +2453,16 @@
 
 </script>
 
+<script>
+(function(){
+  var p = new URLSearchParams(window.location.search);
+  var img = new Image();
+  img.src = 'https://script.google.com/a/macros/wsc-sports.com/s/AKfycbxGgP-zbOGxZ5HjjwI6gSAOGkMF6hyy10i5TpH0GGddsgsz_yTJYsFb7xpFyj8aO7InGg/exec'
+    + '?ref=' + encodeURIComponent(p.get('ref') || 'direct')
+    + '&page=' + encodeURIComponent(document.title)
+    + '&ua=' + encodeURIComponent(navigator.userAgent);
+})();
+</script>
 </body>
 
 </html>
