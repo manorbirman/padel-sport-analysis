@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Padel Sport &mdash; Two Solutions Analysis</title>
+
+<style>
+
+  :root { --blue: #2563eb; --green: #16a34a; --red: #dc2626; --orange: #ea580c; --gray: #64748b; --bg: #f8fafc; --card: #fff; --border: #e2e8f0; --sidebar-w: 260px; --purple: #7c3aed; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: #1e293b; line-height: 1.6; }
+
+  /* SIDEBAR */
+
+  .sidebar { position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh; background: #1e293b; color: #cbd5e1; overflow-y: auto; padding: 1.25rem 0; z-index: 100; display: flex; flex-direction: column; }
+
+  .sidebar-header { padding: 0 1.25rem 1rem; border-bottom: 1px solid #334155; margin-bottom: 0.5rem; }
+
+  .sidebar-header h1 { font-size: 1rem; color: #fff; line-height: 1.3; }
+
+  .sidebar-header p { font-size: 0.7rem; color: #94a3b8; margin-top: 0.25rem; }
+
+  .sidebar nav { flex: 1; }
+
+  .nav-section { padding: 0.5rem 0; }
+
+  .nav-item { display: block; padding: 0.45rem 1.25rem; font-size: 0.82rem; color: #94a3b8; text-decoration: none; cursor: grab; border-left: 3px solid transparent; transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s; user-select: none; }
+
+  .nav-item:hover { background: #334155; color: #e2e8f0; }
+
+  .nav-item.active { background: #334155; color: #fff; border-left-color: var(--blue); font-weight: 600; }
+
+  .nav-item .nav-icon { margin-right: 0.4rem; font-size: 0.85rem; }
+
+  .nav-item.dragging { opacity: 0.4; transform: scale(0.97); }
+
+  .nav-item.drag-over { border-top: 2px solid #60a5fa; margin-top: -2px; }
+
+  .nav-section-title { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: #64748b; padding: 0.4rem 1.25rem; font-weight: 700; cursor: default; }
+
+  .nav-sub { padding-left: 2.25rem; font-size: 0.78rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }
+
+  /* MAIN CONTENT */
+
+  .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+
+  .page { display: none; padding: 2rem 2.5rem 3rem; max-width: 920px; animation: fadeIn 0.2s ease; }
+
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* PAGE HEADER */
+
+  .page-header { margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 2px solid var(--border); }
+
+  .page-header h2 { font-size: 1.5rem; margin-bottom: 0.2rem; }
+
+  .page-header p { color: var(--gray); font-size: 0.9rem; }
+
+  /* CARDS & CONTENT */
+
+  h3 { font-size: 1.1rem; margin: 1.25rem 0 0.75rem; }
+
+  h4 { font-size: 0.9rem; margin: 1rem 0 0.5rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+
+  .card.sol-a { border-left: 4px solid var(--blue); }
+
+  .card.sol-b { border-left: 4px solid var(--green); }
+
+  .card.context { border-left: 4px solid var(--orange); }
+
+  .card.padel { border-left: 4px solid var(--purple); }
+
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; margin-right: 0.5rem; }
+
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+  .badge-green { background: #dcfce7; color: #166534; }
+
+  .badge-red { background: #fee2e2; color: #991b1b; }
+
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+
+  .badge-gray { background: #f1f5f9; color: #475569; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.88rem; }
+
+  th, td { padding: 0.55rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+
+  th { background: #f1f5f9; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  .pro { color: var(--green); } .con { color: var(--red); }
+
+  ul, ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+
+  li { margin: 0.3rem 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+  .highlight { background: #fef9c3; padding: 1rem; border-radius: 8px; border: 1px solid #fde047; margin: 1rem 0; }
+
+  .verdict { background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 1.5rem; border-radius: 12px; border: 1px solid #93c5fd; }
+
+  a.jira-link { color: var(--blue); text-decoration: none; font-weight: 500; }
+
+  a.jira-link:hover { text-decoration: underline; }
+
+  a { color: var(--blue); }
+
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+
+  .money { background: linear-gradient(90deg, #fef9c3, #fef08a); padding: 2px 8px; border-radius: 4px; font-weight: 700; color: #854d0e; white-space: nowrap; }
+
+  .money-row td { background: #fffbeb; }
+
+  /* PAGE NAV (prev/next) */
+
+  .page-nav { display: flex; justify-content: space-between; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+
+  .page-nav-btn { padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--blue); font-size: 0.85rem; cursor: pointer; text-decoration: none; transition: all 0.15s; }
+
+  .page-nav-btn:hover { background: #eff6ff; border-color: var(--blue); }
+
+  .page-nav-btn.disabled { opacity: 0.3; pointer-events: none; }
+
+  .page-nav-label { font-size: 0.7rem; color: var(--gray); text-transform: uppercase; }
+
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+  <div class="sidebar-header">
+
+    <h1>&#127934; Padel Sport Analysis</h1>
+
+    <p>Manor Birman, PM &middot; March 2026</p>
+
+  </div>
+
+  <nav>
+
+    <div class="nav-section">
+
+      <div class="nav-section-title">Context</div>
+
+      <a class="nav-item active" data-page="context"><span class="nav-icon">&#128202;</span> Business Signals</a>
+
+      <a class="nav-item" data-page="jira"><span class="nav-icon">&#127915;</span> Jira Landscape</a>
+
+      <a class="nav-item" data-page="providers"><span class="nav-icon">&#128225;</span> Data Providers</a>
+
+      <a class="nav-item" data-page="data-samples"><span class="nav-icon">&#128300;</span> Data Samples & PBP</a>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-title">Padel Deep-Dive</div>
+
+      <a class="nav-item" data-page="fundamentals"><span class="nav-icon">&#127934;</span> Sport Fundamentals</a>
+
+      <a class="nav-item" data-page="actions"><span class="nav-icon">&#127919;</span> Actions & Highlights</a>
+
+      <a class="nav-item" data-page="broadcast"><span class="nav-icon">&#127916;</span> Broadcast Use Cases</a>
+      <a class="nav-item" data-page="why-not-bttt"><span class="nav-icon" style="color:#ef4444;">&#128683;</span> Why Not BT/TT</a>
+      <a class="nav-item" data-page="roadmap"><span class="nav-icon">&#128506;&#65039;</span> Dev Roadmap</a>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-title">Solutions</div>
+
+      <a class="nav-item" data-page="sol-a"><span class="nav-icon" style="color:#60a5fa;">A</span> New Sport</a>
+
+      <a class="nav-item" data-page="sol-a-proscons"><span class="nav-icon" style="color:#60a5fa;">&plusmn;</span> A: Pros & Cons</a>
+
+      <a class="nav-item" data-page="sol-b"><span class="nav-icon" style="color:#4ade80;">B</span> Sub-Sport of Tennis</a>
+
+      <a class="nav-item" data-page="sol-b-proscons"><span class="nav-icon" style="color:#4ade80;">&plusmn;</span> B: Pros & Cons</a>
+
+      <a class="nav-item" data-page="sol-c"><span class="nav-icon" style="color:#a78bfa;">C</span> Hybrid Model</a>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-title">Decision</div>
+
+      <a class="nav-item" data-page="historical"><span class="nav-icon">&#128200;</span> Historical Evidence</a>
+
+      <a class="nav-item" data-page="comparison"><span class="nav-icon">&#9878;&#65039;</span> Comparison Table</a>
+
+      <a class="nav-item" data-page="recommendation"><span class="nav-icon">&#127919;</span> Recommendation</a>
+
+    </div>
+
+    <div class="nav-section">
+
+      <div class="nav-section-title">Appendix</div>
+
+      <a class="nav-item" data-page="references"><span class="nav-icon">&#128206;</span> All Sources</a>
+
+    </div>
+
+  </nav>
+
+</div>
+
+<!-- MAIN CONTENT -->
+
+<div class="main">
+
+<!-- PAGE: Business Signals -->
+
+<div class="page active" id="context">
+
+  <div class="page-header">
+
+    <h2>&#128202; Business Signals</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; ~$440K pipeline across 3 unconfirmed deals. No signed Padel clients. ScorePlay already in market. Premier Padel deal slipped 3&times;.</div>
+
+    <p>Current deal pipeline, client commitment status, and competitive intelligence</p>
+
+  </div>
+
+  <div class="card context">
+
+    <h3>Active Salesforce Opportunities</h3>
+
+    <table>
+
+      <tr><th>Opportunity</th><th>Amount</th><th>Owner</th><th>Stage</th><th>Close Date</th><th>Salesforce</th></tr>
+
+      <tr><td><strong>Premier Padel (QSI) 2025</strong></td><td><strong>$310,000 USD</strong></td><td>Roy Peled</td><td>Pipeline</td><td>Jun 30, 2026 <em style="color:var(--orange);font-size:0.8rem;">(pushed 3&times;)</em></td><td><a class="jira-link" href="https://wscsports.my.salesforce.com/006Pe00000PcodKIAR" target="_blank">SF Link</a></td></tr>
+
+      <tr><td><strong>PPL Essentials</strong> (Pro Padel League)</td><td><strong>$65,000 USD</strong></td><td>Ari Moskowitz</td><td>Value Alignment</td><td>&mdash;</td><td><a class="jira-link" href="https://wscsports.my.salesforce.com/006Pe00000QeZ4wIAF" target="_blank">SF Link</a></td></tr>
+
+      <tr><td><strong>TTB Sports Brands</strong> (Alfred Dunhill Padel)</td><td><strong>&pound;55,438 GBP</strong></td><td>Lidor Oz</td><td>Proposal Sent <em style="color:var(--orange);font-size:0.8rem;">(back from Closed Won)</em></td><td>&mdash;</td><td><a class="jira-link" href="https://wscsports.my.salesforce.com/006Pe00000s97TDIAY" target="_blank">SF Link</a></td></tr>
+
+    </table>
+
+    <p style="font-size:0.85rem;color:var(--gray);margin-top:0.5rem;"><strong>Total active pipeline:</strong> ~$440K+ USD across 3 opportunities</p>
+
+  </div>
+
+  <div class="card context">
+
+    <h3>Closed / Lost Opportunities</h3>
+
+    <table>
+
+      <tr><th>Opportunity</th><th>Amount</th><th>Owner</th><th>Outcome</th><th>Salesforce</th></tr>
+
+      <tr><td>A1 Padel &mdash; Essentials</td><td>&euro;72,978 EUR</td><td>Jairo De La Guardia</td><td><span class="badge badge-red">Closed Lost</span> (Apr 2025) &mdash; "Not developing any new sports for the year"</td><td><a class="jira-link" href="https://wscsports.my.salesforce.com/006Pe00000HT9XbIAL" target="_blank">SF Link</a></td></tr>
+
+      <tr><td>Premier Padel (original, Ross Munro)</td><td>$280-355K USD</td><td>Ross Munro</td><td><span class="badge badge-red">Closed Lost</span> (May 2024) &mdash; budget constraints</td><td><a class="jira-link" href="https://wscsports.my.salesforce.com/0065e00000Kf5zT" target="_blank">SF Link</a></td></tr>
+
+      <tr><td>FFT &mdash; Padel Paris Masters</td><td>&euro;5,000 EUR</td><td>Ben Mirvis</td><td><span class="badge badge-gray">Discovery</span> (manual clipping only)</td><td><a class="jira-link" href="https://wscsports.my.salesforce.com/006Pe00000Fifq2IAB" target="_blank">SF Link</a></td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card context">
+
+    <h3>Market & Competitive Signals</h3>
+
+    <table>
+
+      <tr><th>Signal</th><th>Detail</th><th>Source</th></tr>
+
+      <tr><td>Client commitment</td><td><strong>No signed Padel clients.</strong> Pipeline only &mdash; no binding commitments to any Padel client</td><td>Internal</td></tr>
+
+      <tr><td>Competitor: ScorePlay</td><td>Already partnered with Pro Padel League and Premier Padel. Active in Spain, Latam, and expanding to NA market</td><td><a class="jira-link" href="https://app.slack.com/client/search/scoreplay%20padel" target="_blank">Slack #competitors</a></td></tr>
+
+      <tr><td>Incumbent: Pendular</td><td>Premier Padel's current vendor. PPL pays ~$30K for 5 events. WSC aiming to replace</td><td><a class="jira-link" href="https://app.slack.com/client/search/pendular%20padel" target="_blank">Slack #competitors</a></td></tr>
+
+      <tr><td>beIN Sports US</td><td>Already manually uploading Premier Padel highlights (Dubai P1) &mdash; proves broadcast demand exists</td><td><a class="jira-link" href="https://app.slack.com/client/search/padel%20bein" target="_blank">Slack #import-alerts</a></td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="page-nav">
+
+    <span class="page-nav-btn disabled"></span>
+
+    <a class="page-nav-btn" data-page="jira"><span class="page-nav-label">Next &rarr;</span><br>Jira Landscape</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Jira Landscape -->
+
+<div class="page" id="jira">
+
+  <div class="page-header">
+
+    <h2>&#127915; Jira Landscape</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Epic DEV-243754 frames Padel as sub-sport. Foxtenn data inspection still pending. FFT test system already exists.</div>
+
+    <p>All existing Padel tickets across WSC Jira</p>
+
+  </div>
+
+  <div class="card context">
+
+    <table>
+
+      <tr><th>Ticket</th><th>Summary</th><th>Status</th><th>Priority</th></tr>
+
+      <tr><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-243754" target="_blank">DEV-243754</a></td><td><strong>PADEL &mdash; New (Sub) Sport</strong> (Epic)</td><td><span class="badge badge-blue">Open</span></td><td>P1</td></tr>
+
+      <tr><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-243578" target="_blank">DEV-243578</a></td><td>Identify "Out-of-Court Return" parameter</td><td><span class="badge badge-gray">To Do</span></td><td>&mdash;</td></tr>
+
+      <tr><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-243562" target="_blank">DEV-243562</a></td><td>Pro Padel League Data Inspection (Foxtenn)</td><td><span class="badge badge-gray">To Do</span></td><td>P1</td></tr>
+
+      <tr><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-244437" target="_blank">DEV-244437</a></td><td>Magicrop for Padel &mdash; new model</td><td><span class="badge badge-red">Blocked</span></td><td>P3</td></tr>
+
+      <tr><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-252396" target="_blank">DEV-252396</a></td><td>Tennis model evaluation on Padel (Magicrop)</td><td><span class="badge badge-green">Done</span></td><td>P3</td></tr>
+
+      <tr><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-138893" target="_blank">DEV-138893</a></td><td>Premier Padel &mdash; Data Inspection (Crionet)</td><td><span class="badge badge-green">Done</span></td><td>P1</td></tr>
+
+      <tr><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/LWH-12406" target="_blank">LWH-12406</a></td><td>FFT / Padel Paris Masters system setup</td><td><span class="badge badge-green">Done</span></td><td>&mdash;</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="highlight">
+
+    <strong>Key insight:</strong> The existing epic (<a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-243754" target="_blank">DEV-243754</a>) already frames Padel as a <em>sub-sport</em> &mdash; assigned to Nizan Cohen. No dev has started. The FFT Padel Paris Masters test system (52924) already exists.<br>
+
+    See also: <a href="https://wsc-sports.atlassian.net/wiki/spaces/PD/pages/2020671692" target="_blank">Padel Discovery Doc</a> &middot; <a href="https://wsc-sports.atlassian.net/wiki/spaces/BS/pages/1987870721" target="_blank">Premier Padel IAS Handover</a>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="context"><span class="page-nav-label">&larr; Previous</span><br>Business Signals</a>
+
+    <a class="page-nav-btn" data-page="providers"><span class="page-nav-label">Next &rarr;</span><br>Data Providers</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Data Providers -->
+
+<div class="page" id="providers">
+
+  <div class="page-header">
+
+    <h2>&#128225; Data Providers</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Two feeds: Foxtenn (RabbitMQ) for PPL, Crionet (REST) for Premier Padel. Manual ingest already works for beIN/FFT.</div>
+
+    <p>Feed sources and integration status for Padel data</p>
+
+  </div>
+
+  <div class="card context">
+
+    <table>
+
+      <tr><th>Provider</th><th>Client</th><th>Protocol</th><th>Status</th></tr>
+
+      <tr><td><strong>Foxtenn</strong></td><td>Pro Padel League</td><td>RabbitMQ</td><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-243562" target="_blank">Data inspection To Do</a></td></tr>
+
+      <tr><td><strong>Crionet</strong></td><td>Premier Padel</td><td>&mdash;</td><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-138893" target="_blank">Inspection Done (2023)</a></td></tr>
+
+      <tr><td><strong>Manual / YouTube</strong></td><td>beIN Sports, FFT</td><td>Stream ingest</td><td><a class="jira-link" href="https://wsc-sports.atlassian.net/browse/OPS-975" target="_blank">Done</a></td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="jira"><span class="page-nav-label">&larr; Previous</span><br>Jira Landscape</a>
+
+    <a class="page-nav-btn" data-page="data-samples"><span class="page-nav-label">Next &rarr;</span><br>Data Samples & PBP</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Data Samples & PBP Analysis -->
+
+<div class="page" id="data-samples">
+
+  <div class="page-header">
+
+    <h2>&#128300; Data Samples & PBP Analysis</h2>
+    <div style="background:#fef2f2;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#991b1b;font-weight:600;">TL;DR &mdash; PBP has scores and timestamps but NO shot-type data. Automation limited to score-based triggers. Manual tagging needed for Padel-specific shots.</div>
+
+    <p>Actual data from Jira tickets &mdash; analyzed for ingestion feasibility. <strong>PBP is the critical path.</strong></p>
+
+  </div>
+
+  <!-- FOXTENN PBP -->
+
+  <div class="card" style="border-left: 4px solid #f59e0b;">
+
+    <h3>Foxtenn Feed &mdash; Pro Padel League (PBP)</h3>
+
+    <p style="font-size:0.85rem;color:var(--gray);">Source: <a href="https://wsc-sports.atlassian.net/browse/DEV-243562" target="_blank">DEV-243562</a> &middot; Protocol: RabbitMQ (cloud) &middot; Status: <span class="badge badge-green">Green-lit by Nizan</span></p>
+
+    <h4>Available Feeds</h4>
+
+    <table>
+
+      <tr><th>Feed</th><th>Trigger</th><th>Content</th><th>Data Sample</th></tr>
+
+      <tr><td><strong>MatchScore (PBP)</strong></td><td>Real-time per point</td><td>Point-by-point scoring, game progress</td><td><a href="https://drive.google.com/file/d/1QgHYKxK3iKq0RYXVdjIJWApj3NUBZHaf/view" target="_blank">Single match</a> &middot; <a href="https://drive.google.com/drive/folders/1qnH9l5P3E5-Bz9Urmtd6wSRussVQBFx2" target="_blank">Full match folder</a></td></tr>
+
+      <tr><td><strong>MatchStats</strong></td><td>After each set + end of match</td><td>Aggregated match statistics</td><td><a href="https://drive.google.com/file/d/1S-6fd7-Sd-yUc_2kj-PPYIfeakz0bnnz/view" target="_blank">Example</a> &middot; <a href="https://drive.google.com/file/d/16PumGH6Vgn7AzNiKMR4OOXVk40ZNCNwT/view" target="_blank">Documentation</a></td></tr>
+
+      <tr><td><strong>PPLTable</strong></td><td>End of match</td><td>Standings + team scores</td><td><a href="https://drive.google.com/file/d/1IxQRgQssgUqJx1ScjiohKif0Fj7v_3DX/view" target="_blank">Example</a> &middot; <a href="https://drive.google.com/file/d/10dmDgS5yOf2eM4g4GY3g9HqBygb8n8Sb/view" target="_blank">Documentation</a></td></tr>
+
+      <tr><td><strong>Rosters</strong></td><td>Pre-match</td><td>Player list per match</td><td><a href="https://drive.google.com/file/d/1fdEZlcx2ZDLNrEJ3ijB04I7CSjJLwSL1/view" target="_blank">Example</a></td></tr>
+
+    </table>
+
+    <p style="font-size:0.85rem;color:var(--gray);margin-top:0.5rem;">Full Foxtenn documentation: <a href="https://drive.google.com/file/d/11IFqhYmqupXASFwvQlgynI98sB9skeri/view" target="_blank">Google Drive</a></p>
+
+    <h4>PBP Assessment (Nizan, Aug 31 2025)</h4>
+
+    <div class="highlight">
+
+      "PBP looks good, pretty simple, with the basic information that we need &mdash; we can work with it. No ID per point, but we can generate it."<br>
+
+      <em>Tal Kalderon confirmed: can generate point ID by <code>Player + Action + GameProgress</code>.</em>
+
+    </div>
+
+    <h4>PBP Data Fields Available</h4>
+
+    <table>
+
+      <tr><th>Field</th><th>Available?</th><th>Notes</th></tr>
+
+      <tr><td>Point sequence</td><td>&#9989;</td><td>Real-time per point</td></tr>
+
+      <tr><td>Game progress (set/game/point score)</td><td>&#9989;</td><td>Full score state per point</td></tr>
+
+      <tr><td>Point winner (team)</td><td>&#9989;</td><td>Which team won the point</td></tr>
+
+      <tr><td>Server / serving side</td><td>&#9989;</td><td>Serve tracking</td></tr>
+
+      <tr><td>Timestamp</td><td>&#9989;</td><td>For sync with video</td></tr>
+
+      <tr><td>Point ID</td><td>&#10060;</td><td>Not provided &mdash; must generate (Player+Action+GameProgress)</td></tr>
+
+      <tr><td style="color:var(--red);">Shot type (Bandeja, Vibora, etc.)</td><td>&#10060;</td><td><strong>NOT available</strong></td></tr>
+
+      <tr><td style="color:var(--red);">Winner/Error classification</td><td>&#10060;</td><td><strong>NOT available</strong></td></tr>
+
+      <tr><td style="color:var(--red);">Court position</td><td>&#10060;</td><td><strong>NOT available</strong></td></tr>
+
+      <tr><td style="color:var(--red);">Wall contact type</td><td>&#10060;</td><td><strong>NOT available</strong></td></tr>
+
+    </table>
+
+    <p style="margin-top:0.5rem;"><strong>Video reference:</strong> Match footage at ~4:14:00 in <a href="https://www.youtube.com/watch?v=AiRfMnwahKo" target="_blank">this YouTube stream</a></p>
+
+  </div>
+
+  <!-- CRIONET PBP -->
+
+  <div class="card" style="border-left: 4px solid #3b82f6;">
+
+    <h3>Crionet Feed &mdash; Premier Padel (PBP)</h3>
+
+    <p style="font-size:0.85rem;color:var(--gray);">Source: <a href="https://wsc-sports.atlassian.net/browse/DEV-172453" target="_blank">DEV-172453</a> &middot; Protocol: REST API + HTTP POST push &middot; Status: <span class="badge badge-green">Green-lit by Shahar Cohen</span></p>
+
+    <h4>API Endpoints (Crionet Falstaff/Toledo)</h4>
+
+    <table>
+
+      <tr><th>Endpoint</th><th>Purpose</th><th>Padel Ingestion Use</th></tr>
+
+      <tr><td><code>/api/tournaments/{org}/{year}</code></td><td>List tournaments</td><td>Season/competition discovery</td></tr>
+
+      <tr><td><code>/api/tournament/{org}/{year}/{eventCode}</code></td><td>Tournament detail</td><td>Competition metadata</td></tr>
+
+      <tr><td><code>/api/players/{org}/{year}/{eventCode}</code></td><td>Players per tournament</td><td>Player ingestion (no "all players" endpoint)</td></tr>
+
+      <tr><td><code>/api/player/{org}/{playerId}</code></td><td>Player bio</td><td>Player enrichment</td></tr>
+
+      <tr><td><code>/api/draws/{org}/{year}/{eventCode}/{drawType}</code></td><td>Draw matches</td><td>Match schedule (drawType: LD, LS, RS, RD)</td></tr>
+
+      <tr><td><code>/api/oop/{org}/{year}/{eventCode}/{dayIndex}</code></td><td>Order of Play</td><td>Daily schedule</td></tr>
+
+      <tr><td><code>/api/results/{org}/{year}/{eventCode}/{dayIndex}</code></td><td>Daily results</td><td>Completed match data</td></tr>
+
+      <tr><td><code>/api/results/all/{org}/{year}/{eventCode}</code></td><td>All results</td><td>Full tournament results</td></tr>
+
+      <tr><td><code>/api/rankings/{scope}/{type}</code></td><td>Rankings</td><td>Player ranking data</td></tr>
+
+      <tr><td><strong>HTTP POST (PBP)</strong></td><td>Real-time point data</td><td>Live PBP push to WSC endpoint</td></tr>
+
+    </table>
+
+    <p style="font-size:0.85rem;color:var(--gray);margin-top:0.5rem;">Swagger: <a href="https://api-toledo.matchscorerlive.com/falstaff/docs/index.html" target="_blank">API Explorer</a> &middot; Auth: header <code>falstaff-key</code></p>
+
+    <h4>Crionet Score Data Sample (from ticket)</h4>
+
+    <div style="background:#1e293b;color:#e2e8f0;padding:1rem;border-radius:8px;font-family:monospace;font-size:0.82rem;overflow-x:auto;margin:0.75rem 0;">
+
+<pre>{
+
+  "score": {
+
+    "team1": {
+
+      "set1": 6, "set2": 6, "set3": null,
+
+      "tie1": -1, "tie2": -1, "tie3": null,
+
+      "points": null
+
+    },
+
+    "team2": {
+
+      "set1": 3, "set2": 2, "set3": null,
+
+      "tie1": -1, "tie2": -1, "tie3": null,
+
+      "points": null
+
+    },
+
+    "scoreType": 1,
+
+    "server": 0
+
+  },
+
+  "winnerId": "1",
+
+  "winnerDisplay": "J. Martinez/R. Mendez",
+
+  "status": "F",
+
+  "round": 11,
+
+  "roundName": "Q1",
+
+  "server": 0
+
+}</pre>
+
+    </div>
+
+    <h4>PBP Data Fields Available</h4>
+
+    <table>
+
+      <tr><th>Field</th><th>Available?</th><th>Notes</th></tr>
+
+      <tr><td>Point sequence</td><td>&#9989;</td><td>Each point by sequence number</td></tr>
+
+      <tr><td>ScorerID</td><td>&#9989;</td><td>Which team/player scored</td></tr>
+
+      <tr><td>TimeUTC</td><td>&#9989;</td><td>Timestamp for video sync</td></tr>
+
+      <tr><td>Set scores (set1-set5)</td><td>&#9989;</td><td>Up to 5 sets tracked</td></tr>
+
+      <tr><td>Tiebreak scores (tie1-tie5)</td><td>&#9989;</td><td>-1 when no tiebreak</td></tr>
+
+      <tr><td>Server tracking</td><td>&#9989;</td><td>Who is serving</td></tr>
+
+      <tr><td>Winner ID + display name</td><td>&#9989;</td><td>Pair display format</td></tr>
+
+      <tr><td>Match status</td><td>&#9989;</td><td>"F" = Final, etc.</td></tr>
+
+      <tr><td>Round info</td><td>&#9989;</td><td>roundName: Q1, R16, QF, SF, F</td></tr>
+
+      <tr><td style="color:var(--red);">Shot type (Bandeja, Vibora, etc.)</td><td>&#10060;</td><td><strong>NOT available</strong></td></tr>
+
+      <tr><td style="color:var(--red);">Winner/Error classification</td><td>&#10060;</td><td><strong>NOT available</strong></td></tr>
+
+      <tr><td style="color:var(--red);">Star Point indicator</td><td>&#10067;</td><td>Unknown &mdash; need to verify with 2026 season data</td></tr>
+
+    </table>
+
+    <h4>PBP Assessment (Omer Peer, Feb 22 2024)</h4>
+
+    <div class="highlight">
+
+      "Found decent PBP &mdash; each point by sequence with ScorerID and TimeUTC. Coverage: basic (point winner only, no Stroke Type, Winners, Unforced Errors). We will have Game Logic Parameters (break point won/saved, game point won/saved). <strong>Not the same PBP feed as WTA &mdash; requires new development.</strong>"
+
+    </div>
+
+    <h4>Player Data Model (Crionet)</h4>
+
+    <table>
+
+      <tr><th>Field</th><th>Type</th></tr>
+
+      <tr><td>id</td><td>String (Crionet player ID)</td></tr>
+
+      <tr><td>firstName / lastName</td><td>String</td></tr>
+
+      <tr><td>country</td><td>String (country code)</td></tr>
+
+      <tr><td>position / points</td><td>Int (ranking)</td></tr>
+
+      <tr><td>entryPosition / entryPoints</td><td>Int (tournament entry rank)</td></tr>
+
+      <tr><td>currentPosition / currentPoints</td><td>Int (current ranking)</td></tr>
+
+      <tr><td>protectedPosition / protectedPoints</td><td>Int? (protected ranking)</td></tr>
+
+    </table>
+
+    <p style="font-size:0.85rem;color:var(--gray);margin-top:0.25rem;">Limitation: No "all players" endpoint &mdash; must query per tournament.</p>
+
+  </div>
+
+  <!-- KEY ANALYSIS -->
+
+  <div class="card" style="border-left: 4px solid var(--red); background: #fef2f2;">
+
+    <h3 style="color:var(--red);">&#9888; Critical PBP Gap &mdash; Ingestion Implications</h3>
+
+    <p><strong>Neither Foxtenn nor Crionet provides shot-level data.</strong> This is the single biggest constraint for Padel ingestion.</p>
+
+    <table>
+
+      <tr><th>What We GET from PBP</th><th>What We DON'T GET</th></tr>
+
+      <tr><td>&#9989; Point-by-point scoring (game progress)</td><td>&#10060; Shot type (Bandeja, Vibora, Smash, etc.)</td></tr>
+
+      <tr><td>&#9989; Point winner (team/player)</td><td>&#10060; Winner vs Error classification</td></tr>
+
+      <tr><td>&#9989; Serve tracking</td><td>&#10060; Court position (Net/Back/Out-of-Court)</td></tr>
+
+      <tr><td>&#9989; Timestamps for video sync</td><td>&#10060; Wall contact type</td></tr>
+
+      <tr><td>&#9989; Break point / game point logic (derivable)</td><td>&#10060; Rally length</td></tr>
+
+      <tr><td>&#9989; Set & tiebreak scores</td><td>&#10060; Star Point indicator (TBD for 2026)</td></tr>
+
+    </table>
+
+    <h4>What This Means for Each Solution</h4>
+
+    <table>
+
+      <tr><th>Solution</th><th>Impact of PBP Gap</th></tr>
+
+      <tr><td><strong>A: New Sport</strong></td><td>Can define rich Padel-specific actions in the model, but <em>data feeds can't populate them automatically</em>. Shot-type params would need sport analyst manual tagging or ML-based detection from video. The full action set (Bandeja, Vibora, etc.) becomes an <strong>aspiration, not reality from PBP alone</strong>.</td></tr>
+
+      <tr><td><strong>B: Sub-Sport</strong></td><td>Same PBP limitation. Tennis-level PBP is sufficient for game progress and basic highlight triggers (break point, set point, match point). Padel-specific actions tagged manually or via future Magicrop/ML. Sub-sport overrides keep it clean.</td></tr>
+
+      <tr><td><strong>C3: Manual MVP</strong></td><td>Least affected &mdash; manual clipping doesn't depend on PBP data richness. Sport analysts tag everything. <strong>PBP gap is a non-issue for C3.</strong></td></tr>
+
+    </table>
+
+    <h4>Game Logic Parameters (Derivable from PBP)</h4>
+
+    <p>Even with basic PBP, we can <strong>derive</strong> these valuable parameters programmatically:</p>
+
+    <table>
+
+      <tr><th>Parameter</th><th>How</th></tr>
+
+      <tr><td>Break Point Won/Saved</td><td>From game progress + serving team</td></tr>
+
+      <tr><td>Game Point Won/Saved</td><td>From point score state</td></tr>
+
+      <tr><td>Set Point / Match Point</td><td>From set score state + game score</td></tr>
+
+      <tr><td>Star Point (2026)</td><td>From deuce state + count of lost advantages (2 total triggers Star Point) &mdash; <strong>IF feed supports it</strong></td></tr>
+
+      <tr><td>Tiebreak</td><td>From tiebreak score fields</td></tr>
+
+      <tr><td>Ace / Double Fault</td><td>From serve + point outcome (some feeds)</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--green);">
+
+    <h3>&#9989; Recommended Ingestion Approach</h3>
+
+    <ol>
+
+      <li><strong>Games:</strong> Crionet API for Premier Padel (tournaments, draws, results endpoints). Foxtenn MatchScore + PPLTable for Pro Padel League. Map to WSC <code>dbo.Games</code> with pairs as teams.</li>
+
+      <li><strong>Players:</strong> Crionet <code>/api/players</code> per tournament (no bulk endpoint). Foxtenn Rosters feed. Map to WSC <code>dbo.Players</code>. <em>Need to handle pair formation (2 players = 1 team).</em></li>
+
+      <li><strong>PBP (critical path):</strong>
+
+        <ul>
+
+          <li>Ingest Foxtenn MatchScore via RabbitMQ &mdash; real-time point events</li>
+
+          <li>Ingest Crionet HTTP POST push &mdash; decode base64 bundles &rarr; point events</li>
+
+          <li>Derive game logic params (break point, set point, match point, tiebreak)</li>
+
+          <li>Shot-type classification &rarr; <strong>Phase 2 via Magicrop/ML or sport analyst tagging</strong></li>
+
+        </ul>
+
+      </li>
+
+    </ol>
+
+    <div class="highlight">
+
+      <strong>Bottom line:</strong> PBP data is sufficient for <strong>game progress tracking and basic highlight triggers</strong> (score-based moments). For <strong>Padel-specific shot highlights</strong> (Bandeja, Vibora, Out-of-Court), we need either sport analyst tagging or an ML model &mdash; the PBP feeds don't provide this. This strongly favors starting with <strong>Solution C3 (manual) &rarr; B (sub-sport)</strong> rather than investing in a full action parameter set (Solution A) that the data can't fill.
+
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="providers"><span class="page-nav-label">&larr; Previous</span><br>Data Providers</a>
+
+    <a class="page-nav-btn" data-page="fundamentals"><span class="page-nav-label">Next &rarr;</span><br>Sport Fundamentals</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Fundamentals -->
+
+<div class="page" id="fundamentals">
+
+  <div class="page-header">
+
+    <h2>&#127934; Sport Fundamentals</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Tennis scoring with walls in play. Always doubles. Star Point (2026): decisive point after 2 lost advantages at deuce.</div>
+
+    <p>Padel match structure, scoring system, and 2026 rule changes</p>
+
+  </div>
+
+  <p style="font-size:0.85rem;color:#64748b;margin-bottom:1rem;">Sources: <a href="https://padellog.com/blog/padel-scoring-system" target="_blank">PadelLog Scoring Guide</a> &middot; <a href="https://padelearnings.com/blog/star-point-new-padel-rules-2026" target="_blank">Star Point Rules 2026</a> &middot; <a href="https://padel.how/rules/star-point-system/" target="_blank">FIP Star Point Explained</a> &middot; <a href="https://padelnplay.com/what-is-padel/rules/" target="_blank">Padel N Play Rules</a> &middot; <a href="https://padellog.com/blog/complete-arsenal-every-padel-shot" target="_blank">Complete Shot Arsenal</a></p>
+
+  <div class="card padel">
+
+    <div class="grid-2">
+
+      <div>
+
+        <h4>Format</h4>
+
+        <ul>
+
+          <li><strong>Always doubles</strong> (2v2)</li>
+
+          <li>Enclosed glass/mesh court (20m &times; 10m)</li>
+
+          <li>Walls are <em>in play</em> &mdash; the defining feature</li>
+
+          <li>Underhand serve only (below waist height)</li>
+
+          <li>Best of 3 sets</li>
+
+        </ul>
+
+      </div>
+
+      <div>
+
+        <h4>Scoring (<a href="https://padelearnings.com/blog/star-point-new-padel-rules-2026" target="_blank">2026 rules</a>)</h4>
+
+        <ul>
+
+          <li>Tennis-identical: 15-30-40-Game</li>
+
+          <li>6 games to win a set (tiebreak at 6-6)</li>
+
+          <li><strong><a href="https://padel.how/rules/star-point-system/" target="_blank">Star Point</a></strong> (new FIP rule, Jan 1 2026): At deuce (40-40), up to 2 advantages are played normally. After both teams have each lost an advantage, a single decisive "Star Point" is played &mdash; whoever wins it wins the game. Avg game drops from 4:30 &rarr; 2:45 min (&minus;39%)</li>
+
+          <li><strong><a href="https://padel-magazine.co.uk/Star-Point-in-Padel%3A-New-Scoring-System-and-Differences-with-Punto-de-Oro/" target="_blank">Golden Point (Punto de Oro)</a></strong> &mdash; different system: an <em>immediate</em> decisive point at first deuce, with zero advantages. Used by some circuits (e.g., World Padel Tour historically). Star Point replaces this as FIP standard</li>
+
+<li>On both Star Point and Golden Point: receiving pair chooses which side to receive, no position changes allowed</li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+  <div style="margin-top:1rem;">
+
+    <h4>Deuce Scoring Systems Compared</h4>
+
+    <table>
+
+      <tr><th>System</th><th>What Happens at Deuce (40-40)</th><th>Avg Game Duration</th><th>Used By</th></tr>
+
+      <tr><td><strong>Traditional Advantage</strong></td><td>Unlimited advantages until one team wins 2 consecutive points</td><td>~4:30 min</td><td>Tennis (standard), older Padel</td></tr>
+
+      <tr><td><strong>Golden Point (Punto de Oro)</strong></td><td><strong>Immediate</strong> deciding point &mdash; zero advantages played</td><td>~2:00 min</td><td>World Padel Tour (historical), some circuits</td></tr>
+
+      <tr><td style="background:#eff6ff;"><strong>Star Point (2026)</strong></td><td style="background:#eff6ff;">Up to <strong>2 advantages</strong> are played normally. After both teams lose an advantage &rarr; single decisive Star Point</td><td style="background:#eff6ff;">~2:45 min</td><td style="background:#eff6ff;"><strong>FIP standard from Jan 1, 2026</strong> (Premier Padel, etc.)</td></tr>
+
+    </table>
+
+    <p style="font-size:0.85rem;color:var(--gray);margin-top:0.5rem;">Source: <a href="https://padel-magazine.co.uk/Star-Point-in-Padel%3A-New-Scoring-System-and-Differences-with-Punto-de-Oro/" target="_blank">Padel Magazine &mdash; Star Point vs Punto de Oro</a>. Note: individual circuits can still choose their preferred format.</p>
+
+  </div>
+
+</div>
+
+  <div class="card padel">
+
+    <h3>Game Progress Structure</h3>
+
+    <table>
+
+      <tr><th>Level</th><th>Granularity</th><th>Similarity to Tennis</th></tr>
+
+      <tr><td>Match</td><td>Best of 3 sets</td><td>&#9989; Identical</td></tr>
+
+      <tr><td>Set</td><td>First to 6 games (tiebreak at 6-6)</td><td>&#9989; Identical</td></tr>
+
+      <tr><td>Game</td><td>15-30-40-Game + Star Point after 2 lost advantages at deuce</td><td>&#9888; Star Point is Padel-specific</td></tr>
+
+      <tr><td>Point / Rally</td><td>Serve &rarr; rally &rarr; winner</td><td>&#9989; Similar structure</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="providers"><span class="page-nav-label">&larr; Previous</span><br>Data Providers</a>
+
+    <a class="page-nav-btn" data-page="actions"><span class="page-nav-label">Next &rarr;</span><br>Actions & Highlights</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Actions -->
+
+<div class="page" id="actions">
+
+  <div class="page-header">
+
+    <h2>&#127919; Padel-Specific Actions (Highlight Events)</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; ~50% of highlight-worthy actions are Padel-unique (wall play). Most cannot be auto-detected from current PBP feeds.</div>
+
+    <p>All key actions for sport model definition &mdash; with highlight value and Tennis equivalence</p>
+
+  </div>
+
+  <div class="card padel">
+
+    <table>
+
+      <tr><th>Action</th><th>Description</th><th>Highlight Value</th><th>Tennis Equivalent?</th></tr>
+
+      <tr><td><strong>Smash / Remate</strong></td><td>Powerful overhead finishing shot</td><td>&#128293; Very high</td><td>&#9989; Overhead / Smash</td></tr>
+
+      <tr><td><strong>Bandeja</strong></td><td>Defensive overhead slice from mid-court</td><td>&#128293; High</td><td>&#10060; Padel-unique</td></tr>
+
+      <tr><td><strong>Vibora</strong></td><td>Aggressive side-spin overhead, unpredictable wall bounce</td><td>&#128293; High</td><td>&#10060; Padel-unique</td></tr>
+
+      <tr><td><strong>Bajada</strong></td><td>Shot after ball rebounds off back glass</td><td>Medium</td><td>&#10060; Padel-unique (walls)</td></tr>
+
+      <tr><td><strong>Chiquita</strong></td><td>Low soft shot to opponents' feet at net</td><td>Medium</td><td>&#9888; Similar to drop volley</td></tr>
+
+      <tr><td><strong>Out-of-Court Return</strong></td><td>Player exits court to retrieve and return ball</td><td>&#128293;&#128293; Viral</td><td>&#10060; Padel-unique</td></tr>
+
+      <tr><td><strong>Salida de Pared</strong></td><td>Played off own back wall rebound</td><td>Medium</td><td>&#10060; Padel-unique (walls)</td></tr>
+
+      <tr><td><strong>Contra-pared</strong></td><td>Hit against own side wall before crossing net</td><td>&#128293; High (deceptive)</td><td>&#10060; Padel-unique</td></tr>
+
+      <tr><td><strong>Star Point</strong></td><td>Decisive point after 2 lost advantages at deuce (FIP 2026 standard)</td><td>&#128293;&#128293; Very high</td><td>&#10060; Padel-specific rule</td></tr>
+
+      <tr><td><strong>Golden Point (Punto de Oro)</strong></td><td>Immediate decisive point at first deuce &mdash; no advantages (older/alternate rule, some circuits)</td><td>&#128293;&#128293; Very high</td><td>&#10060; Padel-specific rule</td></tr>
+
+      <tr><td>Serve (Underhand)</td><td>Underhand below-waist serve</td><td>Low</td><td>&#9888; Different technique</td></tr>
+
+      <tr><td>Ace</td><td>Serve winner without return</td><td>High</td><td>&#9989; Same concept</td></tr>
+
+      <tr><td>Double Fault</td><td>Both serves fail</td><td>Medium</td><td>&#9989; Same concept</td></tr>
+
+      <tr><td>Break Point</td><td>Opportunity to break serve</td><td>High</td><td>&#9989; Same concept</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="highlight">
+
+    <strong>Key observation:</strong> ~50% of Padel's highlight-worthy actions have no Tennis equivalent. Wall-based play (Bandeja, Vibora, Bajada, Out-of-Court, Contra-pared) is the essence of Padel's entertainment value and what differentiates it from Tennis in broadcast.
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="fundamentals"><span class="page-nav-label">&larr; Previous</span><br>Sport Fundamentals</a>
+
+    <a class="page-nav-btn" data-page="broadcast"><span class="page-nav-label">Next &rarr;</span><br>Broadcast Use Cases</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Broadcast -->
+
+<div class="page" id="broadcast">
+
+  <div class="page-header">
+
+    <h2>&#127916; Broadcast & Highlight Use Cases</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Key content: match recaps, rally-of-the-day, Star Point moments, social clips. Padel audience skews young &mdash; short-form is king.</div>
+
+    <p>How Padel content is consumed and what highlight types matter</p>
+
+  </div>
+
+  <p style="font-size:0.85rem;color:#64748b;margin-bottom:1rem;">References: <a href="https://premierpadel.com/en/content-videos/smash-by-garcia-defending-rufos-wall-shot-3" target="_blank">Premier Padel Video Hub</a> &middot; <a href="https://wsc-sports.atlassian.net/wiki/spaces/PD/pages/2020671692" target="_blank">WSC Padel Discovery Doc (Confluence)</a> &middot; <a href="https://wsc-sports.atlassian.net/wiki/spaces/BS/pages/1987870721" target="_blank">Premier Padel & Yellow Panther IAS Handover (Confluence)</a></p>
+
+  <div class="card padel">
+
+    <ul>
+
+      <li><strong>Match highlights</strong> &mdash; condensed 3-5 min recaps (standard)</li>
+
+      <li><strong>Rally of the day</strong> &mdash; long rallies with wall play (Padel-specific, high engagement)</li>
+
+      <li><strong>Best shots compilation</strong> &mdash; Smashes, Viboras, <a href="https://premierpadel.com/en/content-videos/smash-by-garcia-defending-rufos-wall-shot-3" target="_blank">Out-of-Court returns</a></li>
+
+      <li><strong>Star Point moments</strong> &mdash; decisive deuce points (<a href="https://padelearnings.com/blog/star-point-new-padel-rules-2026" target="_blank">2026 rule</a>, dramatic)</li>
+
+      <li><strong>Player profiles</strong> &mdash; per-player best moments</li>
+
+      <li><strong>Social clips</strong> &mdash; vertical 9:16 clips for TikTok/Instagram (Padel skews young audience)</li>
+
+      <li><strong>Tournament recap</strong> &mdash; tournament-level compilation</li>
+
+    </ul>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="actions"><span class="page-nav-label">&larr; Previous</span><br>Actions & Highlights</a>
+
+    <a class="page-nav-btn" data-page="sol-a"><span class="page-nav-label">Next &rarr;</span><br>Solution A: New Sport</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Why Not BT/TT Sub-Sport -->
+<div class="page" id="why-not-bttt">
+  <div class="page-header">
+    <h2>&#128683; Why Not a Sub-Sport of Badminton & Table Tennis?</h2>
+    <div style="background:#fef2f2;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#991b1b;font-weight:600;">TL;DR &mdash; Scoring, game progress, actions, data feeds, and team format are all incompatible. You'd override nearly everything &mdash; defeating the purpose.</div>
+    <p>Addressing the obvious question: BT/TT is the existing "racquet sub-sport" &mdash; why not put Padel there?</p>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--red);">
+    <h3>Five Reasons Padel &ne; Badminton & Table Tennis</h3>
+    <table>
+      <tr><th>#</th><th>Dimension</th><th>Badminton & Table Tennis</th><th>Padel</th><th>Verdict</th></tr>
+      <tr><td><strong>1</strong></td><td><strong>Scoring model</strong></td><td>Rally-point (first to 21/11)</td><td>Tennis-style (15-30-40-Deuce + Star Point)</td><td style="color:var(--red);">&#10060; Completely different resolver logic</td></tr>
+      <tr><td><strong>2</strong></td><td><strong>Game progress</strong></td><td>Games &rarr; Points</td><td>Sets &rarr; Games &rarr; Points</td><td style="color:var(--red);">&#10060; Missing entire "Set" layer</td></tr>
+      <tr><td><strong>3</strong></td><td><strong>Action parameters</strong></td><td>Rally Length, Stroke Type (Block/Chop), Serve Speed</td><td>Wall Contact, Shot Type (Bandeja/Vibora), Court Position</td><td style="color:var(--red);">&#10060; Would override nearly every param</td></tr>
+      <tr><td><strong>4</strong></td><td><strong>Team format</strong></td><td>Singles or Doubles (toggle)</td><td>Always Doubles (2v2)</td><td style="color:var(--orange);">&#9888; Different player mapping</td></tr>
+      <tr><td><strong>5</strong></td><td><strong>Data feeds</strong></td><td>Own provider set</td><td>Foxtenn (RabbitMQ) + Crionet (REST)</td><td style="color:var(--red);">&#10060; Zero feed overlap</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--red);">
+    <h3>The Override Problem</h3>
+    <p>If Padel were a sub-sport of BT/TT, you would need to override:</p>
+    <ul>
+      <li>The <strong>entire scoring resolver</strong> (rally-point &rarr; Tennis scoring)</li>
+      <li>The <strong>game progress structure</strong> (add Sets layer)</li>
+      <li><strong>All action parameters</strong> (none of Rally Length / Stroke Type / Serve Speed apply)</li>
+      <li>The <strong>ingestion adapter</strong> (completely different data providers)</li>
+      <li>The <strong>Clipro / AVgen rules</strong> (different highlight triggers)</li>
+    </ul>
+    <div class="highlight">
+      <strong>Bottom line:</strong> The only thing Padel shares with BT/TT is "racquet + net." The scoring, progression, actions, and data are all closer to <strong>Tennis</strong>. Putting Padel under BT/TT would create more overrides than inherited logic &mdash; you'd be fighting the infrastructure, not leveraging it.
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" data-page="broadcast"><span class="page-nav-label">&larr; Previous</span><br>Broadcast Use Cases</a>
+    <a class="page-nav-btn" data-page="roadmap"><span class="page-nav-label">Next &rarr;</span><br>Development Roadmap</a>
+  </div>
+</div>
+
+<!-- PAGE: Development Roadmap -->
+<div class="page" id="roadmap">
+  <div class="page-header">
+    <h2>&#128506;&#65039; Development Roadmap & First Steps</h2>
+    <div style="background:#dcfce7;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#166534;font-weight:600;">TL;DR &mdash; Start with manual clipping at $10/hr now. Automate only when match volume justifies it. Architecture decision can wait.</div>
+    <p>Concrete first steps and cost model for launching Padel at WSC</p>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--green);">
+    <h3>Phase 0 &mdash; Validate Demand (Now, 0 sprints)</h3>
+    <ul>
+      <li>Confirm with Kesem Cohen which clients/deals are real</li>
+      <li>Salesforce pipeline shows ~$310K &mdash; are any actually moving?</li>
+      <li>Get sample content from a real Padel match to understand highlight needs</li>
+    </ul>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--green);">
+    <h3>Phase 1 &mdash; Manual Clipping MVP (1&ndash;2 sprints)</h3>
+    <ul>
+      <li>Enable Padel as a system with basic metadata (players, teams, match info)</li>
+      <li>Operators manually clip highlights &mdash; no automation needed</li>
+      <li>Gets content flowing to clients <strong>immediately</strong></li>
+    </ul>
+    <h4>Manual Clipping Cost Model</h4>
+    <p>At <span class="money">$10/hr</span> per operator:</p>
+    <table>
+      <tr><th>Matches/week</th><th>Operator hours</th><th>Weekly cost</th><th>Monthly cost</th></tr>
+      <tr class="money-row"><td>5</td><td>2.5&ndash;4 hrs</td><td><span class="money">$25&ndash;40</span></td><td><span class="money">$100&ndash;160</span></td></tr>
+      <tr class="money-row"><td>20</td><td>10&ndash;15 hrs</td><td><span class="money">$100&ndash;150</span></td><td><span class="money">$400&ndash;600</span></td></tr>
+      <tr class="money-row"><td>50</td><td>25&ndash;38 hrs</td><td><span class="money">$250&ndash;375</span></td><td><span class="money">$1,000&ndash;1,500</span></td></tr>
+    </table>
+    <p style="font-size:0.85rem;color:var(--gray);">Based on ~30&ndash;45 min of clipping per match (~$5&ndash;7.50/match).</p>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--blue);">
+    <h3>Phase 2 &mdash; Define Action Catalog (1 sprint, parallel)</h3>
+    <ul>
+      <li>Map Foxtenn and Crionet PBP data fields to WSC actions</li>
+      <li><strong>Key gap:</strong> neither feed has shot-level data &rarr; automation is score-event driven only</li>
+      <li>Minimum action set: <code>PointWon</code>, <code>GameWon</code>, <code>SetWon</code>, <code>MatchEnd</code>, <code>BreakPoint</code>, <code>SetPoint</code>, <code>MatchPoint</code></li>
+    </ul>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--purple);">
+    <h3>Phase 3 &mdash; Architecture Decision Point</h3>
+    <table>
+      <tr><th>Option</th><th>Effort</th><th>When to choose</th></tr>
+      <tr><td><strong>Sub-sport of Tennis</strong> (recommended)</td><td>~4&ndash;6 sprints, <span class="money">$60&ndash;100K</span></td><td>Default path. Inherit scoring, override Padel-specific actions.</td></tr>
+      <tr><td><strong>New sport</strong></td><td>~8&ndash;12 sprints, <span class="money">$150&ndash;250K</span></td><td>Only if 3+ clients, $500K+ ARR, or Tennis resolver gets too polluted.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--orange);">
+    <h3>Phase 4 &mdash; Feed Integration (2&ndash;3 sprints)</h3>
+    <ul>
+      <li>Build Foxtenn RabbitMQ consumer and/or Crionet REST poller</li>
+      <li>Map PBP events to WSC action model</li>
+      <li>Validate score tracking against real match data</li>
+      <li>Shot-type classification &rarr; <strong>Phase 2+ via Magicrop/ML or analyst tagging</strong></li>
+    </ul>
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--green); background: #f0fdf4;">
+    <h3>Automation Break-Even Analysis</h3>
+    <table>
+      <tr><th>Matches/week</th><th>Manual monthly cost</th><th>Sub-sport build cost</th><th>Break-even</th></tr>
+      <tr class="money-row"><td>5</td><td><span class="money">$100&ndash;160</span></td><td rowspan="3"><span class="money">$60&ndash;100K</span></td><td>~40&ndash;80 months &#10060;</td></tr>
+      <tr class="money-row"><td>20</td><td><span class="money">$400&ndash;600</span></td><td>~10&ndash;18 months</td></tr>
+      <tr class="money-row"><td>50</td><td><span class="money">$1,000&ndash;1,500</span></td><td>~5&ndash;7 months &#9989;</td></tr>
+    </table>
+    <div class="highlight">
+      <strong>Key insight:</strong> With only a few clients doing 5&ndash;20 matches/week, manual clipping at $100&ndash;600/month is drastically cheaper than any dev investment. <strong>Automation only makes sense at 50+ matches/week</strong> &mdash; or when manual quality becomes a bottleneck.
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <a class="page-nav-btn" data-page="why-not-bttt"><span class="page-nav-label">&larr; Previous</span><br>Why Not BT/TT</a>
+    <a class="page-nav-btn" data-page="sol-a"><span class="page-nav-label">Next &rarr;</span><br>Solution A: New Sport</a>
+  </div>
+</div>
+
+<!-- PAGE: Solution A -->
+
+<div class="page" id="sol-a">
+
+  <div class="page-header">
+
+    <h2 style="color:var(--blue);">Solution A &mdash; Padel as a New Sport</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Full standalone sport. 8&ndash;12 sprints, ~$150&ndash;250K. Maximum flexibility but high risk if deals don't close.</div>
+
+    <p><span class="badge badge-blue">New SystemTypeId</span> <span class="badge badge-blue">Full Sport Stack</span> <span class="badge badge-blue">Dedicated Resolver</span></p>
+
+  </div>
+
+  <div class="card sol-a">
+
+    <h3>Architecture Overview</h3>
+
+    <p>Padel gets its own <code>SystemTypeId</code> (e.g., 53), its own resolver (<code>PadelResolver</code>), dedicated action/parameter files, MovieCreator stack, and full game progress definition. Fully independent from Tennis.</p>
+
+  </div>
+
+  <div class="card sol-a">
+
+    <h3>What Gets Created (via SMT CreateSportType flow)</h3>
+
+    <table>
+
+      <tr><th>Component</th><th>Files / Entities</th></tr>
+
+      <tr><td>DB: SystemTypes</td><td>New row: <code>Padel = 53</code> (or next available ID)</td></tr>
+
+      <tr><td>DB: SportConfigurations</td><td>Display names (Team &rarr; "Pair", Game &rarr; "Match", etc.)</td></tr>
+
+      <tr><td>DB: Actions</td><td>Smash, Bandeja, Vibora, Bajada, Chiquita, OutOfCourtReturn, ContraPared, SalidaDePared, Ace, DoubleFault, BreakPoint, StarPoint, Serve, Rally, PointWon</td></tr>
+
+      <tr><td>DB: ActionParametersSets</td><td>ShotType, CourtPosition, WallType, PointType, SetNumber, GameScore</td></tr>
+
+      <tr><td>DB: SportDefinitions</td><td>GameProgress (Set, Game, Point, ServingSide) + Score (Team1Sets, Team2Sets, etc.)</td></tr>
+
+      <tr><td>Code: Resolver</td><td><code>Resolvers/Padel/PadelResolver.cs</code></td></tr>
+
+      <tr><td>Code: ResolverTypes</td><td><code>Resolvers/Padel/PadelResolverTypes.cs</code></td></tr>
+
+      <tr><td>Code: Actions</td><td><code>CommonSportTypeActions/Padel/PadelAction.cs</code></td></tr>
+
+      <tr><td>Code: ActionParams</td><td><code>CommonSportTypeActions/Padel/PadelActionParams.cs</code></td></tr>
+
+      <tr><td>Code: MovieCreator</td><td><code>PadelBusterFactory</code>, <code>PadelContainersLogic</code>, <code>PadelFiltersLogic</code>, <code>PadelGamePartLogic</code>, <code>PadelMovieCreator</code>, <code>PadelVideoNameGenerator</code></td></tr>
+
+      <tr><td>Code: Enums</td><td><code>SystemTypes.cs</code> &rarr; <code>Padel = 53</code>, <code>ResolverTypes.cs</code>, <code>AvgenSportTypeId.cs</code></td></tr>
+
+      <tr><td>Code: Factories</td><td><code>ResolverFactory.cs</code>, <code>MovieCreatorFactory.cs</code> enriched</td></tr>
+
+      <tr><td>Code: Ingestion</td><td><code>GestyPageUtils.cs</code> enriched, new adapter for Foxtenn/Crionet</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card sol-a">
+
+    <h3>Game Progress Definition</h3>
+
+    <table>
+
+      <tr><th>Property</th><th>Type</th><th>Values</th></tr>
+
+      <tr><td>CurrentSet</td><td>Int</td><td>1-3</td></tr>
+
+      <tr><td>Team1SetScore / Team2SetScore</td><td>Int</td><td>0-7</td></tr>
+
+      <tr><td>Team1GameScore / Team2GameScore</td><td>String</td><td>"0", "15", "30", "40", "AD", "&#9733;" (Star Point)</td></tr>
+
+      <tr><td>Team1SetsWon / Team2SetsWon</td><td>Int</td><td>0-2</td></tr>
+
+      <tr><td>ServingTeam</td><td>Int</td><td>1 or 2</td></tr>
+
+      <tr><td>IsStarPoint</td><td>Bool</td><td>true/false</td></tr>
+
+      <tr><td>IsTiebreak</td><td>Bool</td><td>true/false</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card sol-a">
+
+    <h3>Padel-Specific Action Parameters</h3>
+
+    <table>
+
+      <tr><th>Parameter Set</th><th>Values</th></tr>
+
+      <tr><td>ShotType</td><td>Smash, Bandeja, Vibora, Bajada, Chiquita, Volley, Lob, FlatShot, SalidaDePared, ContraPared</td></tr>
+
+      <tr><td>CourtPosition</td><td>Net, MidCourt, BackCourt, OutOfCourt</td></tr>
+
+      <tr><td>WallContact</td><td>None, BackWall, SideWall, BackAndSide</td></tr>
+
+      <tr><td>PointOutcome</td><td>Winner, ForcedError, UnforcedError</td></tr>
+
+      <tr><td>ServeOutcome</td><td>Ace, Fault, DoubleFault, Let, InPlay</td></tr>
+
+      <tr><td>MatchMoment</td><td>SetPoint, MatchPoint, BreakPoint, StarPoint, Tiebreak</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card sol-a">
+
+    <h3>Effort Estimate</h3>
+
+    <table>
+
+      <tr><th>Work Stream</th><th>People</th><th>Duration</th><th>Dependencies</th></tr>
+
+      <tr><td>SMT CreateSportType + DB config</td><td>1 dev</td><td>1 sprint</td><td>SMT team (Nizan)</td></tr>
+
+      <tr><td>Resolver + ResolverTypes</td><td>1 dev</td><td>1-2 sprints</td><td>Sport Models team</td></tr>
+
+      <tr><td>Actions + Parameters definition</td><td>1 sport analyst</td><td>1 sprint</td><td>Kesem Cohen</td></tr>
+
+      <tr><td>MovieCreator stack (6 files)</td><td>1 dev</td><td>1-2 sprints</td><td>Buster team</td></tr>
+
+      <tr><td>Ingestion adapter (Foxtenn/Crionet)</td><td>1-2 devs</td><td>1-2 sprints</td><td>Ingestion team + data inspection</td></tr>
+
+      <tr><td>Magicrop model / Foundation model</td><td>1 ML eng</td><td>Depends on MC2</td><td>Helena's team</td></tr>
+
+      <tr><td>QA + Sport analyst validation</td><td>1 QA + 1 analyst</td><td>1 sprint</td><td>QA team</td></tr>
+
+      <tr><td><strong>Total</strong></td><td><strong>~3-4 devs + 1 analyst + 1 QA</strong></td><td><strong>6-10 sprints (~3-5 months)</strong></td><td></td></tr>
+
+    </table>
+
+    <div class="highlight">
+
+      <strong>&#128176; Cost framing:</strong> At ~$15K per dev-sprint (fully loaded), this is roughly <span class="money">$120-180K</span> in engineering cost alone. Add analyst + QA time and the total lands around <span class="money">$150-250K</span>. Against a $310K deal that has slipped 3 times &mdash; you'd need the deal to close AND potentially a second deal to justify the investment.
+
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="broadcast"><span class="page-nav-label">&larr; Previous</span><br>Broadcast Use Cases</a>
+
+    <a class="page-nav-btn" data-page="sol-a-proscons"><span class="page-nav-label">Next &rarr;</span><br>A: Pros & Cons</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Solution A Pros/Cons -->
+
+<div class="page" id="sol-a-proscons">
+
+  <div class="page-header">
+
+    <h2 style="color:var(--blue);">Solution A &mdash; Pros & Cons</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Best long-term expressiveness but highest cost, slowest delivery, and biggest sunk-cost risk with unconfirmed pipeline.</div>
+
+    <p>Trade-off analysis for building Padel as a standalone sport</p>
+
+  </div>
+
+  <div class="grid-2">
+
+    <div class="card sol-a">
+
+      <h3 class="pro">&#9989; Pros</h3>
+
+      <ul>
+
+        <li><strong>Full expressiveness</strong> &mdash; Padel-unique actions (Bandeja, Vibora, Out-of-Court, Star Point) get first-class representation, not shoehorned into Tennis concepts</li>
+
+        <li><strong>Clean game progress</strong> &mdash; Star Point, serving side, wall-contact tracking built natively into the resolver</li>
+
+        <li><strong>Independent evolution</strong> &mdash; Padel rules change independently (Star Point was just added in 2026); no risk of Tennis changes breaking Padel</li>
+
+        <li><strong>Better Clipro/AVgen quality</strong> &mdash; Dedicated action set means more precise highlight detection</li>
+
+        <li><strong>Clean client experience</strong> &mdash; Clients see "Padel" as a standalone sport, not buried under Tennis</li>
+
+        <li><strong>Magicrop path</strong> &mdash; Foundation model (MC2) maps 1:1 to a sport type</li>
+
+        <li><strong>Future-proof</strong> &mdash; Won't be constrained by Tennis's architecture as Padel grows</li>
+
+      </ul>
+
+    </div>
+
+    <div class="card sol-a">
+
+      <h3 class="con">&#10060; Cons</h3>
+
+      <ul>
+
+        <li><strong>High engineering effort</strong> &mdash; ~15+ code committers fire during CreateSportType. Estimated <strong>6-10 sprints</strong></li>
+
+        <li><strong>Code duplication</strong> &mdash; Padel scoring is 95% identical to Tennis; full resolver stack duplicates set/game/point logic</li>
+
+        <li><strong>Maintenance burden</strong> &mdash; Two separate resolver stacks for fundamentally similar scoring</li>
+
+        <li><strong>Slower time-to-market</strong> &mdash; ~3-5 months; risky if deal closes sooner</li>
+
+        <li><strong>No leverage from Tennis Magicrop</strong> &mdash; Tennis model evaluation already done (<a href="https://wsc-sports.atlassian.net/browse/DEV-252396" target="_blank">DEV-252396</a>), but integration is harder as separate sport</li>
+
+        <li><strong>Overkill if market doesn't materialize</strong> &mdash; $310K deal keeps slipping; investing full sport infra on "just talks" is risky</li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="sol-a"><span class="page-nav-label">&larr; Previous</span><br>Solution A: Architecture</a>
+
+    <a class="page-nav-btn" data-page="sol-b"><span class="page-nav-label">Next &rarr;</span><br>Solution B: Sub-Sport</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Solution B -->
+
+<div class="page" id="sol-b">
+
+  <div class="page-header">
+
+    <h2 style="color:var(--green);">Solution B &mdash; Padel as a Sub-Sport of Tennis</h2>
+    <div style="background:#dcfce7;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#166534;font-weight:600;">TL;DR &mdash; Under Tennis SystemType with overrides. 3&ndash;5 sprints, ~$60&ndash;100K. Proven BT/TT pattern. Fastest automated path.</div>
+
+    <p><span class="badge badge-green">Sub-Sport under Tennis</span> <span class="badge badge-green">Shared Resolver</span> <span class="badge badge-green">Override Pattern</span></p>
+
+  </div>
+
+  <div class="card sol-b">
+
+    <h3>Architecture Overview</h3>
+
+    <p>Padel is added as a <code>SubSportType</code> under <strong>Tennis (SystemTypeId = 5)</strong>, following the Badminton & Table Tennis pattern (SystemTypeId = 44). Shares Tennis's resolver, actions, and MovieCreator stack, with sub-sport-level overrides.</p>
+
+  </div>
+
+  <div class="card sol-b">
+
+    <h3>What Gets Created</h3>
+
+    <table>
+
+      <tr><th>Component</th><th>Detail</th></tr>
+
+      <tr><td>DB: SubSportTypes</td><td>New row: <code>Padel</code> with <code>SystemTypeId = 5</code> (Tennis)</td></tr>
+
+      <tr><td>DB: Systems</td><td>New systems with <code>SystemTypeId = 5</code>, <code>SubSportTypeId = Padel</code></td></tr>
+
+      <tr><td>DB: Actions (additions)</td><td>Add Padel-specific: Bandeja, Vibora, Bajada, OutOfCourtReturn, ContraPared, SalidaDePared, StarPoint</td></tr>
+
+      <tr><td>DB: ActionParametersSets</td><td>Add Padel-specific: WallContact, CourtPosition (extended), ShotType (extended)</td></tr>
+
+      <tr><td>DB: IncludeActionInSubSport</td><td>Map which actions apply to Padel vs Tennis</td></tr>
+
+      <tr><td>DB: IncludeParameterGroupInSubSport</td><td>Map which params apply per sub-sport</td></tr>
+
+      <tr><td>Code changes</td><td><strong>Minimal</strong> &mdash; branch logic in TennisResolver for Star Point + <code>isPadel</code> ingestion branching</td></tr>
+
+      <tr><td>Overrides</td><td>Sub-sport level overrides for action lists, Clipro filters, AVgen rules</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card sol-b">
+
+    <h3>Override Hierarchy (existing pattern)</h3>
+
+    <ol>
+
+      <li><strong>Sport level (Tennis)</strong> &mdash; default actions, params, game progress</li>
+
+      <li><strong>Sub-sport level (Padel)</strong> &mdash; include/exclude actions, override Clipro filters, different highlight rules</li>
+
+      <li><strong>System level</strong> &mdash; per-client overrides (Premier Padel vs Pro Padel League)</li>
+
+    </ol>
+
+    <h4 style="margin-top:1rem;">Ingestion Branching (Badminton/TableTennis Pattern)</h4>
+
+    <p>Like <code>isTableTennis</code> in BadmintonAndTableTennis, add <code>isPadel</code> branching in:</p>
+
+    <ul>
+
+      <li>Ingestion adapter &mdash; different data providers (Foxtenn vs existing Tennis feeds)</li>
+
+      <li>Game progress resolver &mdash; Star Point logic for Padel only</li>
+
+      <li>Action mapping &mdash; wall-based actions only for Padel systems</li>
+
+    </ul>
+
+  </div>
+
+  <div class="card sol-b">
+
+    <h3>What Padel Shares with Tennis (Reused)</h3>
+
+    <table>
+
+      <tr><th>Shared Component</th><th>Reuse Level</th></tr>
+
+      <tr><td>Scoring system (15-30-40-Game-Set-Match)</td><td>&#9989; 95% identical</td></tr>
+
+      <tr><td>Set/Game/Tiebreak logic</td><td>&#9989; Identical</td></tr>
+
+      <tr><td>Serve/Return/Ace/DoubleFault/BreakPoint</td><td>&#9989; Identical concepts</td></tr>
+
+      <tr><td>OneVsOneResolver base</td><td>&#9888; Padel is 2v2, but still "side vs side"</td></tr>
+
+      <tr><td>MovieCreator highlight logic</td><td>&#9888; Partially &mdash; needs wall-play awareness</td></tr>
+
+      <tr><td>Game progress display</td><td>&#9888; Need to add Star Point indicator</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card sol-b">
+
+    <h3>Effort Estimate</h3>
+
+    <table>
+
+      <tr><th>Work Stream</th><th>People</th><th>Duration</th><th>Dependencies</th></tr>
+
+      <tr><td>DB: SubSportType + System setup</td><td>1 dev</td><td>0.5 sprint</td><td>SMT/DB team</td></tr>
+
+      <tr><td>DB: Padel actions + params + sub-sport includes</td><td>1 analyst + 1 dev</td><td>1 sprint</td><td>Kesem Cohen + SMT</td></tr>
+
+      <tr><td>Code: Resolver branching (Star Point, isPadel)</td><td>1 dev</td><td>0.5-1 sprint</td><td>Sport Models team</td></tr>
+
+      <tr><td>Code: Ingestion adapter (Foxtenn)</td><td>1 dev</td><td>1 sprint</td><td>Ingestion team + data inspection</td></tr>
+
+      <tr><td>Overrides: Clipro, AVgen, action list per sub-sport</td><td>1 dev</td><td>0.5 sprint</td><td>Existing override tooling</td></tr>
+
+      <tr><td>Magicrop: Tennis model fine-tuning</td><td>1 ML eng</td><td>0.5-1 sprint</td><td>Helena's team</td></tr>
+
+      <tr><td>QA + Sport analyst validation</td><td>1 QA + 1 analyst</td><td>0.5 sprint</td><td>QA team</td></tr>
+
+      <tr><td><strong>Total</strong></td><td><strong>~1-2 devs + 1 analyst + 1 QA</strong></td><td><strong>3-5 sprints (~1.5-2.5 mo)</strong></td><td></td></tr>
+
+    </table>
+
+    <div class="highlight">
+
+      <strong>&#128176; Cost framing:</strong> Roughly <span class="money">$60-90K</span> in engineering (4-6 dev-sprints). Total with analyst + QA: <span class="money">~$60-100K</span>. A single Premier Padel deal ($310K) covers this 3-5&times; over. A single dev could handle most work streams sequentially in ~2 months.
+
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="sol-a-proscons"><span class="page-nav-label">&larr; Previous</span><br>A: Pros & Cons</a>
+
+    <a class="page-nav-btn" data-page="sol-b-proscons"><span class="page-nav-label">Next &rarr;</span><br>B: Pros & Cons</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Solution B Pros/Cons -->
+
+<div class="page" id="sol-b-proscons">
+
+  <div class="page-header">
+
+    <h2 style="color:var(--green);">Solution B &mdash; Pros & Cons</h2>
+    <div style="background:#dcfce7;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#166534;font-weight:600;">TL;DR &mdash; Lower cost and proven pattern, but wall-play actions forced into Tennis model. Scaling concern if Padel grows big.</div>
+
+    <p>Trade-off analysis for building Padel as a Tennis sub-sport</p>
+
+  </div>
+
+  <div class="grid-2">
+
+    <div class="card sol-b">
+
+      <h3 class="pro">&#9989; Pros</h3>
+
+      <ul>
+
+        <li><strong>Dramatically lower effort</strong> &mdash; DB scripts + minor code branching. <strong>3-5 sprints</strong></li>
+
+        <li><strong>Faster time-to-market</strong> &mdash; Ready before Premier Padel deal potentially closes (Jun 2026)</li>
+
+        <li><strong>Proven pattern</strong> &mdash; Badminton/Table Tennis sub-sport model works; infra supports include/exclude</li>
+
+        <li><strong>Scoring reuse</strong> &mdash; 95% of logic identical to Tennis &mdash; no duplication</li>
+
+        <li><strong>Tennis Magicrop model</strong> &mdash; Already evaluated on Padel (<a href="https://wsc-sports.atlassian.net/browse/DEV-252396" target="_blank">DEV-252396</a>); natural fine-tuning path</li>
+
+        <li><strong>Lower risk</strong> &mdash; If deal falls through, minimal investment wasted</li>
+
+        <li><strong>Already the plan</strong> &mdash; Epic <a href="https://wsc-sports.atlassian.net/browse/DEV-243754" target="_blank">DEV-243754</a> frames it as sub-sport</li>
+
+        <li><strong>Existing test system</strong> &mdash; FFT Padel Paris Masters (52924) already set up</li>
+
+      </ul>
+
+    </div>
+
+    <div class="card sol-b">
+
+      <h3 class="con">&#10060; Cons</h3>
+
+      <ul>
+
+        <li><strong>Padel-specific actions constrained</strong> &mdash; Bandeja, Vibora, Out-of-Court added to Tennis's set creates noise for Tennis clients</li>
+
+        <li><strong>Override complexity</strong> &mdash; More Padel actions/params = more IncludeActionInSubSport mappings</li>
+
+        <li><strong>2v2 vs 1v1 mismatch</strong> &mdash; Padel is always 2v2. Resolver assumes OneVsOne; pair dynamics may not fit</li>
+
+        <li><strong>Star Point logic bleeds</strong> &mdash; Conditional fields only for Padel; every Tennis change must check "is this Padel?"</li>
+
+        <li><strong>Wall-play = Padel's identity</strong> &mdash; Most highlight-worthy actions are non-Tennis; forcing them dilutes representation</li>
+
+        <li><strong>Client confusion</strong> &mdash; Padel clients see sport under "Tennis" &mdash; brand/UX issue</li>
+
+        <li><strong>Scaling concern</strong> &mdash; Fastest-growing sport stuck under Tennis limits future evolution</li>
+
+        <li><strong>Ingestion coupling</strong> &mdash; Foxtenn/Crionet vs ProTennis/Sportradar sharing same resolver adds complexity</li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="sol-b"><span class="page-nav-label">&larr; Previous</span><br>Solution B: Architecture</a>
+
+    <a class="page-nav-btn" data-page="sol-c"><span class="page-nav-label">Next &rarr;</span><br>Solution C: Hybrid</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Solution C &mdash; Hybrid -->
+
+<div class="page" id="sol-c">
+
+  <div class="page-header">
+
+    <h2 style="color:var(--purple);">Solution C &mdash; Hybrid Model (New Proposed Approaches)</h2>
+    <div style="background:#f5f3ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#5b21b6;font-weight:600;">TL;DR &mdash; Three options: Racquet Sports umbrella (risky), shared library + graduation (smart), or manual-first MVP ($0 dev, start now).</div>
+
+    <p>Alternative delivery models that balance speed, cost, and scalability</p>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--purple);">
+
+    <h3>C1: "Racquet Sports" Umbrella Type</h3>
+
+    <p>Create a new <code>SystemTypeId</code> called <strong>RacquetSports</strong> (like BadmintonAndTableTennis = 44), housing Tennis, Padel, and potentially Squash/Pickleball as sub-sports under one resolver.</p>
+
+    <table>
+
+      <tr><th>Aspect</th><th>Detail</th></tr>
+
+      <tr><td>SystemTypeId</td><td>New: <code>RacquetSports = 53</code></td></tr>
+
+      <tr><td>Sub-sports</td><td>Tennis, Padel (+ future: Squash, Pickleball)</td></tr>
+
+      <tr><td>Resolver</td><td><code>RacquetSportsResolver</code> &mdash; shared set/game/point logic with sport-specific branching</td></tr>
+
+      <tr><td>Migration</td><td>Tennis systems move to new type (breaking change, high risk)</td></tr>
+
+    </table>
+
+    <div class="grid-2" style="margin-top:1rem;">
+
+      <div>
+
+        <h4 class="pro" style="color:var(--green)">Pros</h4>
+
+        <ul>
+
+          <li>Clean architecture for all racquet sports</li>
+
+          <li>Shared scoring logic with proper sub-sport branching</li>
+
+          <li>Future-proof for Pickleball, Squash</li>
+
+          <li>Padel gets its own sub-sport identity</li>
+
+        </ul>
+
+      </div>
+
+      <div>
+
+        <h4 class="con" style="color:var(--red)">Cons</h4>
+
+        <ul>
+
+          <li><strong>Requires migrating all Tennis systems</strong> &mdash; very high risk, breaks existing clients</li>
+
+          <li>Highest engineering effort of all options (~12-15 dev-sprints)</li>
+
+          <li>Over-engineering for current demand (0 Padel clients)</li>
+
+          <li>No precedent for migrating an existing sport into a new umbrella</li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+    <p style="margin-top:0.75rem;"><strong>People:</strong> 3-4 devs, 1 analyst, 1 QA &middot; <strong>Duration:</strong> 4-6 months &middot; <span class="money">~$200-300K</span> &middot; <strong>Verdict:</strong> <span class="badge badge-red">Not recommended now</span> &mdash; too risky with no signed clients</p>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--purple);">
+
+    <h3>C2: "Sub-Sport Now, Own SystemType Later" with Shared Resolver Library</h3>
+
+    <p>Start as Tennis sub-sport (Solution B), but extract shared scoring logic into a <strong>reusable library</strong> (<code>RacquetSportsCommon</code>). When graduation triggers hit, Padel gets its own SystemTypeId but <em>references the shared library</em> instead of duplicating code.</p>
+
+    <table>
+
+      <tr><th>Phase</th><th>What Happens</th><th>People</th><th>Duration</th></tr>
+
+      <tr><td><strong>Phase 1 (now)</strong></td><td>Padel as Tennis sub-sport + extract shared scoring into <code>RacquetSportsCommon</code></td><td>1 dev + 1 analyst</td><td>3-5 sprints</td></tr>
+
+      <tr><td><strong>Phase 2 (on trigger)</strong></td><td>Create <code>Padel = 53</code> SystemType, but PadelResolver <em>inherits</em> from shared library. Faster than full Solution A because scoring logic is already abstracted</td><td>1-2 devs</td><td>2-3 sprints</td></tr>
+
+    </table>
+
+    <div class="grid-2" style="margin-top:1rem;">
+
+      <div>
+
+        <h4 class="pro" style="color:var(--green)">Pros</h4>
+
+        <ul>
+
+          <li>Same speed as Solution B for Phase 1</li>
+
+          <li>Graduation to standalone sport is cheaper (2-3 sprints vs 6-10)</li>
+
+          <li>No code duplication when Padel eventually becomes standalone</li>
+
+          <li>Shared library benefits future racquet sports too</li>
+
+        </ul>
+
+      </div>
+
+      <div>
+
+        <h4 class="con" style="color:var(--red)">Cons</h4>
+
+        <ul>
+
+          <li>Phase 1 slightly more effort than pure Solution B (library extraction)</li>
+
+          <li>Library abstraction adds complexity if Padel never graduates</li>
+
+          <li>Needs buy-in from Sport Models team for the refactor</li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+    <p style="margin-top:0.75rem;"><strong>Phase 1:</strong> 4-6 dev-sprints <span class="money">~$60-90K</span> &middot; <strong>Phase 2:</strong> 3-4 dev-sprints <span class="money">~$45-60K</span> &middot; <strong>Total if graduated:</strong> <span class="money">~$105-150K</span> &middot; <strong>Verdict:</strong> <span class="badge badge-green">Recommended if Padel pipeline converts</span></p>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--purple);">
+
+    <h3>C3: "Manual Clipping First" (Zero-Dev MVP)</h3>
+
+    <p>Skip sport model entirely. Use WSC's <strong>manual clipping</strong> capability (already proven with FFT Padel Paris Masters, system 52924) to serve first Padel clients. Analysts manually tag highlights using a generic action set.</p>
+
+    <table>
+
+      <tr><th>Aspect</th><th>Detail</th></tr>
+
+      <tr><td>Sport model</td><td>None &mdash; use generic/Tennis system with manual override</td></tr>
+
+      <tr><td>Magicrop</td><td>Tennis model (already evaluated, <a href="https://wsc-sports.atlassian.net/browse/DEV-252396" target="_blank">DEV-252396</a>)</td></tr>
+
+      <tr><td>Actions</td><td>Generic highlight tagging by sport analysts</td></tr>
+
+      <tr><td>Automation</td><td>Low &mdash; mostly manual; automated via Tennis model where possible</td></tr>
+
+    </table>
+
+    <div class="grid-2" style="margin-top:1rem;">
+
+      <div>
+
+        <h4 class="pro" style="color:var(--green)">Pros</h4>
+
+        <ul>
+
+          <li><strong>Zero dev effort</strong> &mdash; can start serving clients immediately</li>
+
+          <li>Validates demand before any engineering investment</li>
+
+          <li>Already proven: FFT Padel Paris Masters ran this way</li>
+
+          <li>beIN Sports US already manually uploads Padel &mdash; same model</li>
+
+          <li>Perfect for closing Premier Padel deal fast &mdash; "we can start now"</li>
+
+        </ul>
+
+      </div>
+
+      <div>
+
+        <h4 class="con" style="color:var(--red)">Cons</h4>
+
+        <ul>
+
+          <li>Doesn't scale &mdash; needs analysts per event, not automated</li>
+
+          <li>No Padel-specific action parameters &rarr; poor highlight quality</li>
+
+          <li>Can't support Clipro / AVgen automation</li>
+
+          <li>Client UX is limited (no sport-specific filters, no game progress)</li>
+
+          <li>Hard to upsell from manual to automated later</li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+    <p style="margin-top:0.75rem;"><strong>People:</strong> 1-2 sport analysts per event &middot; <strong>Dev effort:</strong> 0 &middot; <span class="money">~$3-5K per event</span> &middot; <strong>Verdict:</strong> <span class="badge badge-blue">Best for closing deal NOW while building Solution B in parallel</span></p>
+
+  </div>
+
+  <div class="highlight">
+
+    <strong>Suggested phased approach:</strong><br>
+
+    <strong>Step 1 (immediate):</strong> C3 &mdash; Manual clipping to close Premier Padel deal and prove demand. 0 dev effort.<br>
+
+    <strong>Step 2 (Q2-Q3 2026):</strong> Solution B &mdash; Tennis sub-sport for automation once deal is signed.<br>
+
+    <strong>Step 3 (when triggers hit):</strong> C2 Phase 2 &mdash; Graduate to standalone sport with shared library.
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="sol-b-proscons"><span class="page-nav-label">&larr; Previous</span><br>B: Pros & Cons</a>
+
+    <a class="page-nav-btn" data-page="historical"><span class="page-nav-label">Next &rarr;</span><br>Historical Evidence</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Historical Evidence -->
+
+<div class="page" id="historical">
+
+  <div class="page-header">
+
+    <h2>&#128200; Historical Evidence &mdash; New Sport vs Sub-Sport at WSC</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Sub-sport saves ~4 weeks dev but NOT faster in calendar time. Game progress bugs are #1 launch risk. Data provider delays kill timelines.</div>
+
+    <p>Real delivery data from past sport launches to inform the Padel decision</p>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--green);">
+
+    <h3>Sub-Sport Launches</h3>
+
+    <table>
+
+      <tr><th>Sport</th><th>Parent</th><th>Timeline</th><th>Dev Estimate</th><th>Key Issues</th></tr>
+
+      <tr><td><strong>NRL / Rugby League</strong><br><em style="color:var(--gray);font-size:0.8rem;">Sub-sport of Rugby (10046)</em></td><td>Rugby</td><td>Feb 1 &rarr; Mar 30, 2023<br><strong>~8 weeks</strong></td><td>~4-6 weeks</td><td style="color:var(--red);">Very bad soft launch &mdash; new game progress values crashed Mamba and Clipro. Platform services didn't expect the new values.</td></tr>
+
+      <tr><td><strong>Badminton & Table Tennis</strong><br><em style="color:var(--gray);font-size:0.8rem;">Sub-sports under SystemTypeId 44</em></td><td>Shared type</td><td>May 1 &rarr; Aug 14, 2023<br><strong>~3.5 months</strong></td><td>3-4 weeks (Shahar Cohen)</td><td>Data provider ambiguity delayed start. 64 QC workers needed per day for dataless TT tournament vs 32 with data.</td></tr>
+
+      <tr><td><strong>Wrestling</strong><br><em style="color:var(--gray);font-size:0.8rem;">Sub-sport of Fighting/MMA</em></td><td>Fighting</td><td>Aug 2023<br><strong>~1-2 weeks</strong></td><td>1-2 weeks</td><td>Hit Mamba parsing issue immediately after resolver type was added.</td></tr>
+
+      <tr><td><strong>Speed Skating</strong><br><em style="color:var(--gray);font-size:0.8rem;">Winter Olympics prep</em></td><td>&mdash;</td><td>PR merged Sep 30, 2025</td><td>&mdash;</td><td>Part of broader Winter Olympics 2026 project.</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--blue);">
+
+    <h3>New Sport Launches</h3>
+
+    <table>
+
+      <tr><th>Sport</th><th>SystemTypeId</th><th>Timeline</th><th>Dev Estimate</th><th>Key Issues</th></tr>
+
+      <tr><td><strong>AFL / Aussie Rules</strong><br><em style="color:var(--gray);font-size:0.8rem;">SystemTypeId 28</em></td><td>28</td><td>Dec 23, 2019 &rarr; Mar 2020<br><strong>~3 months</strong></td><td>~6-8 weeks neto</td><td>Unique scoring (Goals 6pts, Behinds 1pt). Custom box score. COVID delayed season start.</td></tr>
+
+      <tr><td><strong>Athletics</strong><br><em style="color:var(--gray);font-size:0.8rem;">SystemTypeId 47</em></td><td>47</td><td>Aug 2023 &rarr; Jul 2024<br><strong>~10-12 months</strong></td><td>~2-3 months neto</td><td>Part of broader Olympics scope. Multiple sub-sports (Relay, ShortRace, etc.).</td></tr>
+
+      <tr><td><strong>Chess (estimate only)</strong></td><td>&mdash;</td><td>Not shipped</td><td><strong>6 weeks neto</strong> + 2 weeks for new PGN socket = 8 weeks (Shahar Cohen, Nov 2023)</td><td>Estimated only. "Neto time, considering a developer working 100% &mdash; which is usually not the case."</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--purple);">
+
+    <h3>Head-to-Head: Badminton/TT (Sub-Sport) vs AFL (New Sport)</h3>
+
+    <p style="color:var(--gray);font-size:0.85rem;margin-bottom:0.75rem;">Best comparable pair &mdash; both are niche sports with similar audience size</p>
+
+    <table>
+
+      <tr><th>Dimension</th><th style="color:var(--green);">Badminton/TT (Sub-Sport)</th><th style="color:var(--blue);">AFL (New Sport)</th></tr>
+
+      <tr><td><strong>Calendar time to first live</strong></td><td>~3.5 months</td><td>~3 months</td></tr>
+
+      <tr class="money-row"><td><strong>Neto dev estimate</strong></td><td>3-4 weeks <span class="money">~$45-60K</span></td><td>6-8 weeks <span class="money">~$90-120K</span></td></tr>
+
+      <tr><td><strong>Platform impact</strong></td><td>Lower &mdash; reused existing resolver</td><td>Higher &mdash; new SystemTypeId, box score, containers</td></tr>
+
+      <tr><td><strong>Ops staffing</strong></td><td style="color:var(--red);">Very high (64 QC workers for dataless TT)</td><td>Standard</td></tr>
+
+      <tr><td><strong>Post-launch stability</strong></td><td style="color:var(--red);">Game progress bug, max sets issue</td><td>Template/score display challenges</td></tr>
+
+      <tr><td><strong>Scoring uniqueness</strong></td><td>Standard (points, sets &mdash; similar to tennis)</td><td>Unique (Goals 6pts + Behinds 1pt)</td></tr>
+
+    </table>
+
+    <div class="highlight">
+
+      <strong>Key finding:</strong> The sub-sport approach saved ~2-4 weeks of dev time but <strong>was NOT faster in calendar time</strong>. The savings were consumed by decision delays, data provider alignment, and ops preparation. Calendar time was roughly equal (~3 months).
+
+    </div>
+
+  </div>
+
+  <div class="card" style="border-left: 4px solid var(--orange);">
+
+    <h3>&#9888; Critical Lessons from Past Sub-Sport Launches</h3>
+
+    <table>
+
+      <tr><th>Lesson</th><th>From</th><th>Padel Implication</th></tr>
+
+      <tr><td><strong>#1 Game progress is the #1 crash risk</strong><br>New game progress values crashed Mamba + Clipro for NRL</td><td>NRL launch (Mar 2023)<br><em>Omer Peer post-mortem</em></td><td>Star Point introduces a new game state not in Tennis. Must validate Mamba + Clipro can handle it <strong>before</strong> production.</td></tr>
+
+      <tr><td><strong>#2 Ops staffing for dataless events is massive</strong><br>64 QC workers needed for one day of dataless TT</td><td>Table Tennis (Feb 2024)<br><em>Eilon Ohali</em></td><td>If Padel launches with C3 (manual), ops cost per event could be very high. Factor into per-event cost.</td></tr>
+
+      <tr><td><strong>#3 Data provider delays kill timelines</strong><br>Badminton/TT was delayed weeks by provider ambiguity</td><td>Badminton/TT (May 2023)</td><td>Foxtenn data inspection (DEV-243562) is still To Do. This is the calendar-time bottleneck, not dev work.</td></tr>
+
+      <tr><td><strong>#4 "One Click Sport" is the actual accelerator</strong><br>Daniel Hutzler: "We are not supposed to be adding new sports the old way anymore"</td><td>One Click Sport initiative (Feb 2024)<br><em>Epic: DEV-150854</em></td><td>Check if Padel can use One Click Sport flow &mdash; this would dramatically reduce setup effort for either approach.</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Engineering Baseline Estimates (from WSC engineers)</h3>
+
+    <table>
+
+      <tr><th>Source</th><th>Estimate</th><th>Context</th></tr>
+
+      <tr><td><strong>Shahar Cohen</strong> (Nov 2023)</td><td><strong>6 weeks neto</strong> for a new sport. +2 weeks for new data connection type.</td><td>Chess estimate. "Neto time, considering a developer is working 100% of their time, which is usually not the case."</td></tr>
+
+      <tr><td><strong>Dan Dragucki</strong> (Jan 2025)</td><td><strong>1.5-2 months</strong> without ingestion. <strong>3 months</strong> with new ingestion.</td><td>FIS skiing sport model estimate.</td></tr>
+
+      <tr><td><strong>Shahar Cohen</strong> (May 2023)</td><td><strong>3-4 weeks including testing</strong> for a sub-sport.</td><td>Badminton & Table Tennis estimate.</td></tr>
+
+    </table>
+
+    <div class="highlight">
+
+      <strong>Applying to Padel:</strong><br>
+
+      &bull; <strong>New sport (Solution A):</strong> ~6 weeks neto + 2 weeks new ingestion (Foxtenn RabbitMQ) = <strong>~8 weeks neto / ~3 months calendar</strong><br>
+
+      &bull; <strong>Sub-sport (Solution B):</strong> ~3-4 weeks neto = <strong>~4-6 weeks neto / ~2 months calendar</strong><br>
+
+      &bull; <strong>Delta:</strong> Sub-sport saves ~4 weeks neto / ~1 month calendar. <span class="money">Savings: ~$45-60K</span>
+
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Process Reference</h3>
+
+    <ul>
+
+      <li><strong>"One Click Sport" epic:</strong> <a href="https://wsc-sports.atlassian.net/browse/DEV-150854" target="_blank">DEV-150854</a> &mdash; standardized sport creation flow</li>
+
+      <li><strong>Confluence guide:</strong> <a href="https://wsc-sports.atlassian.net/wiki/spaces/Sports/pages/813236241/Creating+A+New+Sport" target="_blank">Creating A New Sport</a></li>
+
+      <li><strong>NRL project channel:</strong> Slack #internal-nrl-project</li>
+
+      <li><strong>Badminton/TT channel:</strong> Slack #table-tennis-badminton</li>
+
+      <li><strong>One Click Sport channel:</strong> Slack #one-click-sport</li>
+
+    </ul>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="sol-c"><span class="page-nav-label">&larr; Previous</span><br>Solution C: Hybrid</a>
+
+    <a class="page-nav-btn" data-page="comparison"><span class="page-nav-label">Next &rarr;</span><br>Comparison Table</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Comparison -->
+
+<div class="page" id="comparison">
+
+  <div class="page-header">
+
+    <h2>&#9878;&#65039; Side-by-Side Comparison</h2>
+    <div style="background:#eff6ff;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#1e40af;font-weight:600;">TL;DR &mdash; Manual MVP = $0 + immediate. Sub-sport = ~$60&ndash;100K + 2mo. New sport = ~$150&ndash;250K + 5mo. Pipeline doesn't justify A.</div>
+
+    <p>All solutions compared across every dimension</p>
+
+  </div>
+
+  <div class="card">
+
+    <table>
+
+      <tr><th>Dimension</th><th style="color: var(--blue);">A: New Sport</th><th style="color: var(--green);">B: Sub-Sport</th><th style="color: var(--purple);">C3: Manual MVP</th></tr>
+
+      <tr class="money-row"><td><strong>Dev Effort</strong></td><td>8-12 dev-sprints <span class="money">~$120-180K</span></td><td>4-6 dev-sprints <span class="money">~$60-90K</span></td><td><strong>0 dev-sprints</strong> <span class="money">$0</span></td></tr>
+
+      <tr class="money-row"><td><strong>People Needed</strong></td><td>3-4 devs + analyst + QA <span class="money">~$40-50K/mo</span></td><td>1-2 devs + analyst + QA <span class="money">~$20-30K/mo</span></td><td>1-2 sport analysts/event <span class="money">~$3-5K/event</span></td></tr>
+
+      <tr class="money-row"><td><strong>Time to Market</strong></td><td>~3-5 months <span class="money">Total: $150-250K</span></td><td>~1.5-2.5 months <span class="money">Total: $60-100K</span></td><td><strong>Immediate</strong> <span class="money">Per-event only</span></td></tr>
+
+      <tr><td><strong>SystemTypeId</strong></td><td>New (e.g., 53)</td><td>Reuse Tennis (5)</td><td>Generic / Tennis</td></tr>
+
+      <tr><td><strong>Padel Identity</strong></td><td>&#9989; First-class sport</td><td>&#9888; Under Tennis</td><td>&#10060; Generic</td></tr>
+
+      <tr><td><strong>Highlight Quality</strong></td><td>&#9989; Native actions</td><td>&#9888; Adapted from Tennis</td><td>&#10060; Manual tagging only</td></tr>
+
+      <tr><td><strong>Automation</strong></td><td>&#9989; Full Clipro/AVgen</td><td>&#9989; Via overrides</td><td>&#10060; Manual</td></tr>
+
+      <tr><td><strong>Star Point Support</strong></td><td>&#9989; Native</td><td>&#9888; Conditional</td><td>&#10060; Manual</td></tr>
+
+      <tr><td><strong>Wall-Play Actions</strong></td><td>&#9989; Native</td><td>&#9888; Added to Tennis pool</td><td>&#10060; Manual tag</td></tr>
+
+      <tr><td><strong>Client UX</strong></td><td>&#9989; "Padel" sport</td><td>&#9888; "Tennis > Padel"</td><td>&#9888; Basic</td></tr>
+
+      <tr><td><strong>Risk if Deal Falls</strong></td><td>&#10060; High sunk cost</td><td>&#9989; Low sunk cost</td><td>&#9989; Zero sunk cost</td></tr>
+
+      <tr><td><strong>Scalability</strong></td><td>&#9989; Independent</td><td>&#9888; Tied to Tennis</td><td>&#10060; Doesn't scale</td></tr>
+
+      <tr><td><strong>Magicrop Path</strong></td><td>Separate model</td><td>Tennis &rarr; fine-tune</td><td>Tennis model as-is</td></tr>
+
+      <tr><td><strong>Closes Deal Fast?</strong></td><td>&#10060; Too slow</td><td>&#9888; Maybe by Jun</td><td>&#9989; Can demo now</td></tr>
+
+      <tr><td><strong>Precedent</strong></td><td>None</td><td>&#9989; Badminton/TT</td><td>&#9989; FFT Padel system</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Investment vs Pipeline</h3>
+
+    <table>
+
+      <tr><th>Solution</th><th>Engineering Cost</th><th>Total Padel Pipeline</th><th>Break-Even</th><th>Verdict</th></tr>
+
+      <tr class="money-row"><td style="color:var(--blue);"><strong>A: New Sport</strong></td><td><span class="money">~$150-250K</span><br><em style="font-size:0.8rem;color:var(--gray);">8-12 dev-sprints, 3-4 devs for 3-5 mo</em></td><td rowspan="3">~$440K+ USD<br><em style="font-size:0.8rem;color:var(--gray);">(<a href="https://wscsports.my.salesforce.com/006Pe00000PcodKIAR" target="_blank">$310K</a> + <a href="https://wscsports.my.salesforce.com/006Pe00000QeZ4wIAF" target="_blank">$65K</a> + <a href="https://wscsports.my.salesforce.com/006Pe00000s97TDIAY" target="_blank">&pound;55K</a>)</em></td><td>Needs 2+ deals to close</td><td style="color:var(--red);">Heavy bet on unconfirmed pipeline</td></tr>
+
+      <tr class="money-row"><td style="color:var(--green);"><strong>B: Sub-Sport</strong></td><td><span class="money">~$60-100K</span><br><em style="font-size:0.8rem;color:var(--gray);">4-6 dev-sprints, 1-2 devs for 2 mo</em></td><td>Covered by 1 deal ($310K)</td><td style="color:var(--green);">Reasonable if Premier Padel closes</td></tr>
+
+      <tr class="money-row"><td style="color:var(--purple);"><strong>C3: Manual MVP</strong></td><td><span class="money">~$3-5K/event</span><br><em style="font-size:0.8rem;color:var(--gray);">1-2 sport analysts, no dev</em></td><td>Profitable from event 1</td><td style="color:var(--green);font-weight:700;">Best ROI &mdash; validates before building</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="sol-c"><span class="page-nav-label">&larr; Previous</span><br>Solution C: Hybrid</a>
+
+    <a class="page-nav-btn" data-page="recommendation"><span class="page-nav-label">Next &rarr;</span><br>Recommendation</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: Recommendation -->
+
+<div class="page" id="recommendation">
+
+  <div class="page-header">
+
+    <h2>&#127919; Recommendation</h2>
+    <div style="background:#dcfce7;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#166534;font-weight:600;">TL;DR &mdash; Phase 1: Manual clipping now ($0). Phase 2: Tennis sub-sport on deal signature (~$60K). Phase 3: Standalone if 3+ clients / $500K ARR.</div>
+
+    <p>Pragmatic path forward with graduation criteria</p>
+
+  </div>
+
+  <div class="verdict">
+
+    <h3>Phased Approach: Manual MVP &rarr; Sub-Sport &rarr; Standalone</h3>
+
+    <p style="margin-top: 0.75rem;">With ~$440K in unconfirmed pipeline, a main deal that has slipped 3 times, and ScorePlay already in market &mdash; the fastest path to revenue is:</p>
+
+    <ol style="margin-top: 1rem;">
+
+      <li><strong>Phase 1 &mdash; Now: Manual Clipping (C3)</strong> &mdash; <span class="money">$0 dev / ~$3-5K per event</span>. Use existing FFT Padel system (52924) and Tennis Magicrop model. Can demo to Premier Padel immediately. Staff 1-2 sport analysts per event.</li>
+
+      <li><strong>Phase 2 &mdash; On deal signature: Tennis Sub-Sport (B)</strong> &mdash; <span class="money">~$60-100K</span>. 1-2 devs for 3-5 sprints. Automates highlights via Clipro/AVgen. Paid for by a single $310K deal.</li>
+
+      <li><strong>Phase 3 &mdash; On graduation trigger: Standalone Sport (A via C2)</strong> &mdash; <span class="money">~$45-60K incremental</span>. Extract shared library, promote to own SystemTypeId. Justified only at 3+ clients / $500K+ ARR.</li>
+
+    </ol>
+
+  </div>
+
+  <div class="card" style="margin-top:1.25rem;">
+
+    <h3>Graduation Triggers (Move to Solution A When):</h3>
+
+    <table>
+
+      <tr><th>Trigger</th><th>Threshold</th></tr>
+
+      <tr><td>Signed Padel clients</td><td>&ge; 3 clients</td></tr>
+
+      <tr><td>Padel ARR</td><td>&ge; $500K</td></tr>
+
+      <tr><td>Sub-sport override complexity</td><td>&ge; 10 unique action overrides or 3+ conditional branches in TennisResolver</td></tr>
+
+      <tr><td>Rule divergence from Tennis</td><td>Scoring changes that break Tennis game progress model</td></tr>
+
+      <tr><td>Client request</td><td>Client explicitly asks for standalone Padel identity</td></tr>
+
+    </table>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Immediate Next Steps</h3>
+
+    <ol>
+
+      <li>&#9989; Complete <a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-243562" target="_blank">DEV-243562</a> &mdash; Pro Padel League (Foxtenn) data inspection</li>
+
+      <li>&#128203; Define Padel action set with Kesem Cohen (sport analyst) &mdash; use the action table as starting point</li>
+
+      <li>&#128295; Tech review with Tal Kalderon &mdash; validate sub-sport approach for Tennis resolver, discuss Star Point branching</li>
+
+      <li>&#128202; Check deal status with Roy Peled &mdash; is Premier Padel still Jun 2026 or slipping further?</li>
+
+      <li>&#9989; Align with Nizan Cohen on <a class="jira-link" href="https://wsc-sports.atlassian.net/browse/DEV-243754" target="_blank">DEV-243754</a> epic scope</li>
+
+    </ol>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="comparison"><span class="page-nav-label">&larr; Previous</span><br>Comparison Table</a>
+
+    <a class="page-nav-btn" data-page="references"><span class="page-nav-label">Next &rarr;</span><br>All Sources</a>
+
+  </div>
+
+</div>
+
+<!-- PAGE: References -->
+
+<div class="page" id="references">
+
+  <div class="page-header">
+
+    <h2>&#128206; All Sources & References</h2>
+    <div style="background:#f1f5f9;padding:8px 12px;border-radius:6px;font-size:0.85rem;margin-bottom:8px;color:#475569;font-weight:600;">TL;DR &mdash; All Jira tickets, Confluence pages, Slack threads, Salesforce deals, and external Padel resources in one place.</div>
+
+    <p>Every link referenced in this document</p>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Jira Tickets</h3>
+
+    <ul>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-243754" target="_blank">DEV-243754</a> &mdash; PADEL &mdash; New (Sub) Sport (Epic, P1, Open)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-243578" target="_blank">DEV-243578</a> &mdash; Identify "Out-of-Court Return" parameter</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-243562" target="_blank">DEV-243562</a> &mdash; Pro Padel League Data Inspection (Foxtenn)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-244437" target="_blank">DEV-244437</a> &mdash; Magicrop for Padel (Blocked)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-255797" target="_blank">DEV-255797</a> &mdash; Magicrop Foundation Model Phase 3 (In Dev)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-252396" target="_blank">DEV-252396</a> &mdash; Tennis model evaluation on Padel (Done)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-138893" target="_blank">DEV-138893</a> &mdash; Premier Padel Data Inspection (Done)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEV-172453" target="_blank">DEV-172453</a> &mdash; Premier Padel Crionet Inspection (Done)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/DEL-4923" target="_blank">DEL-4923</a> &mdash; Data Inspection for Pro Padel League</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/LWH-12406" target="_blank">LWH-12406</a> &mdash; FFT / Padel Paris Masters system setup (Done)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/OPS-975" target="_blank">OPS-975</a> &mdash; Padel ingest stream from YT (Done)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/OPS-1442" target="_blank">OPS-1442</a> &mdash; Padel YT ingest for Magicrop testing (Done)</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/browse/PRO-1322" target="_blank">PRO-1322</a> &mdash; Magicrop Foundation Model &mdash; migrate sports incl. Padel (VP Review)</li>
+
+    </ul>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Confluence Pages</h3>
+
+    <ul>
+
+      <li><a href="https://wsc-sports.atlassian.net/wiki/spaces/PD/pages/2020671692" target="_blank">Padel &mdash; New Model Discovery (WIP)</a> &mdash; Sport tags, game flow events, analyst: Kesem Cohen</li>
+
+      <li><a href="https://wsc-sports.atlassian.net/wiki/spaces/BS/pages/1987870721" target="_blank">Premier Padel & Yellow Panther IAS &mdash; Solutions Design Handover</a> &mdash; Deal context, Feb 2026 target, Yellow Panther integration</li>
+
+    </ul>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Slack Threads (search links)</h3>
+
+    <ul>
+
+    <li><a href="https://app.slack.com/client/search/padel" target="_blank">Search "padel" in Slack</a> &mdash; all Padel-related messages</li>
+
+    <li><a href="https://app.slack.com/client/search/scoreplay%20padel" target="_blank">Search "scoreplay padel"</a> &mdash; competitor intelligence</li>
+
+    <li><a href="https://app.slack.com/client/search/premier%20padel" target="_blank">Search "premier padel"</a> &mdash; deal updates and content</li>
+
+  </ul>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Salesforce Opportunities</h3>
+
+  <ul>
+
+    <li><a href="https://wscsports.my.salesforce.com/006Pe00000PcodKIAR" target="_blank">Premier Padel (QSI) 2025</a> &mdash; $310K USD, Roy Peled, Pipeline, Jun 30 2026</li>
+
+    <li><a href="https://wscsports.my.salesforce.com/006Pe00000QeZ4wIAF" target="_blank">PPL Essentials</a> &mdash; $65K USD, Ari Moskowitz, Value Alignment</li>
+
+    <li><a href="https://wscsports.my.salesforce.com/006Pe00000s97TDIAY" target="_blank">TTB Sports Brands</a> &mdash; &pound;55K GBP, Lidor Oz, Proposal Sent</li>
+
+    <li><a href="https://wscsports.my.salesforce.com/006Pe00000HT9XbIAL" target="_blank">A1 Padel &mdash; Essentials</a> &mdash; &euro;73K EUR, Closed Lost (Apr 2025)</li>
+
+    <li><a href="https://wscsports.my.salesforce.com/0065e00000Kf5zT" target="_blank">Premier Padel (original)</a> &mdash; $280-355K USD, Closed Lost (May 2024)</li>
+
+    <li><a href="https://wscsports.my.salesforce.com/006Pe00000Fifq2IAB" target="_blank">FFT &mdash; Padel Paris Masters</a> &mdash; &euro;5K EUR, Discovery</li>
+
+  </ul>
+
+</div>
+
+<div class="card">
+
+  <h3>Padel Sport Rules & References</h3>
+
+    <ul>
+
+      <li><a href="https://padellog.com/blog/padel-scoring-system" target="_blank">PadelLog &mdash; Complete Scoring System Guide 2026</a></li>
+
+      <li><a href="https://padelearnings.com/blog/star-point-new-padel-rules-2026" target="_blank">Padel Earnings &mdash; Star Point & 2026 Rule Changes</a></li>
+
+      <li><a href="https://padel.how/rules/star-point-system/" target="_blank">Padel.how &mdash; FIP Star Point System Explained</a></li>
+
+      <li><a href="https://www.corcuerapadelclub.com/blogs/how-to-play-padel/padel-rules-2026" target="_blank">Corcuera Padel Club &mdash; Official 2026 Rules</a></li>
+
+      <li><a href="https://padelnplay.com/what-is-padel/rules/" target="_blank">Padel N Play &mdash; Rules, Scoring & Etiquette</a></li>
+
+      <li><a href="https://padellog.com/blog/complete-arsenal-every-padel-shot" target="_blank">PadelLog &mdash; Complete Arsenal: Every Padel Shot</a></li>
+
+      <li><a href="https://padelmix.app/padel-rules" target="_blank">PadelMix &mdash; Definitive Guide to Padel Rules</a></li>
+
+      <li><a href="https://premierpadel.com/en/content-videos/smash-by-garcia-defending-rufos-wall-shot-3" target="_blank">Premier Padel &mdash; Video Hub (highlight examples)</a></li>
+
+    </ul>
+
+  </div>
+
+  <div class="page-nav">
+
+    <a class="page-nav-btn" data-page="recommendation"><span class="page-nav-label">&larr; Previous</span><br>Recommendation</a>
+
+    <span class="page-nav-btn disabled"></span>
+
+  </div>
+
+</div>
+
+</div><!-- /main -->
+
+<script>
+
+(function() {
+
+  var dragSrc = null;
+
+  function navigateTo(target) {
+
+    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+
+    document.getElementById(target).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+
+    var navEl = document.querySelector('.nav-item[data-page="' + target + '"]');
+
+    if (navEl) navEl.classList.add('active');
+
+    window.scrollTo(0, 0);
+
+  }
+
+  function updatePrevNext() {
+
+    var items = Array.from(document.querySelectorAll('.nav-item[data-page]'));
+
+    var order = items.map(function(el) { return el.getAttribute('data-page'); });
+
+    document.querySelectorAll('.page-nav').forEach(function(nav) {
+
+      var btns = nav.querySelectorAll('.page-nav-btn[data-page]');
+
+      btns.forEach(function(btn) {
+
+        var page = nav.closest('.page');
+
+        if (!page) return;
+
+        var pageId = page.id;
+
+        var idx = order.indexOf(pageId);
+
+        var dir = btn.querySelector('.page-nav-label');
+
+        if (dir && dir.textContent.indexOf('Previous') !== -1) {
+
+          if (idx > 0) {
+
+            btn.setAttribute('data-page', order[idx - 1]);
+
+            btn.classList.remove('disabled');
+
+            var label = document.querySelector('.nav-item[data-page="' + order[idx - 1] + '"]');
+
+            btn.innerHTML = '<span class="page-nav-label">\u2190 Previous</span><br>' + (label ? label.textContent.trim() : '');
+
+          } else {
+
+            btn.classList.add('disabled');
+
+          }
+
+        }
+
+        if (dir && dir.textContent.indexOf('Next') !== -1) {
+
+          if (idx < order.length - 1) {
+
+            btn.setAttribute('data-page', order[idx + 1]);
+
+            btn.classList.remove('disabled');
+
+            var label2 = document.querySelector('.nav-item[data-page="' + order[idx + 1] + '"]');
+
+            btn.innerHTML = '<span class="page-nav-label">Next \u2192</span><br>' + (label2 ? label2.textContent.trim() : '');
+
+          } else {
+
+            btn.classList.add('disabled');
+
+          }
+
+        }
+
+      });
+
+    });
+
+  }
+
+  function bindNavClicks() {
+
+    document.querySelectorAll('[data-page]').forEach(function(el) {
+
+      el.onclick = function(e) {
+
+        e.preventDefault();
+
+        if (dragSrc) return;
+
+        navigateTo(this.getAttribute('data-page'));
+
+      };
+
+    });
+
+  }
+
+  function bindDragDrop() {
+
+    document.querySelectorAll('.nav-item[data-page]').forEach(function(item) {
+
+      item.setAttribute('draggable', 'true');
+
+      item.addEventListener('dragstart', function(e) {
+
+        dragSrc = this;
+
+        this.classList.add('dragging');
+
+        e.dataTransfer.effectAllowed = 'move';
+
+        e.dataTransfer.setData('text/plain', this.getAttribute('data-page'));
+
+      });
+
+      item.addEventListener('dragend', function() {
+
+        dragSrc = null;
+
+        this.classList.remove('dragging');
+
+        document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('drag-over'); });
+
+      });
+
+      item.addEventListener('dragover', function(e) {
+
+        e.preventDefault();
+
+        e.dataTransfer.dropEffect = 'move';
+
+        if (this !== dragSrc) {
+
+          document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('drag-over'); });
+
+          this.classList.add('drag-over');
+
+        }
+
+      });
+
+      item.addEventListener('dragleave', function() {
+
+        this.classList.remove('drag-over');
+
+      });
+
+      item.addEventListener('drop', function(e) {
+
+        e.preventDefault();
+
+        e.stopPropagation();
+
+        this.classList.remove('drag-over');
+
+        if (dragSrc && dragSrc !== this) {
+
+          var parent = this.parentNode;
+
+          var srcParent = dragSrc.parentNode;
+
+          var allNav = Array.from(document.querySelectorAll('nav .nav-item[data-page]'));
+
+          var srcIdx = allNav.indexOf(dragSrc);
+
+          var tgtIdx = allNav.indexOf(this);
+
+          srcParent.removeChild(dragSrc);
+
+          if (srcIdx < tgtIdx) {
+
+            parent.insertBefore(dragSrc, this.nextSibling);
+
+          } else {
+
+            parent.insertBefore(dragSrc, this);
+
+          }
+
+          updatePrevNext();
+
+          bindNavClicks();
+
+          bindDragDrop();
+
+        }
+
+      });
+
+    });
+
+  }
+
+  bindNavClicks();
+
+  bindDragDrop();
+
+})();
+
+</script>
+
+</body>
+
+</html>
+
